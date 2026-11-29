@@ -24,13 +24,13 @@ for(const k in builders){
  envs[k].g.visible=false;scene.add(envs[k].g);
 }
 
-// ---- narration timing (audio decides when available) ----
 const T=window.__TIMING||null;
 const est=s=>.6+s.split(/\s+/).length/2.5;
 const D=TXT.map((s,i)=>(T&&T[i])||est(s));
 const S=[];{let cs=.5;D.forEach((d,i)=>{S.push({t0:i===0?0:cs,t1:cs+d});cs+=d;});}
-const starts=S.map(s=>s.t0);
-starts.push(S[S.length-1].t1);
+const starts=S.map(s=>s.t0);starts.push(S[S.length-1].t1);
+// calm: all in-scene animation (walking, particles, spinning machines) runs at half speed
+const CALM=.5,startsCalm=starts.map(x=>x*CALM);
 
 function look(name){
  const k=cfg.looks[name]||cfg.looks.space;
@@ -43,13 +43,11 @@ function look(name){
 
 const v3=a=>new THREE.Vector3(a[0],a[1],a[2]);
 const mix=(a,b,e)=>[lerp(a[0],b[0],e),lerp(a[1],b[1],e),lerp(a[2],b[2],e)];
-function camAt(sh,sp,t){
+function camAt(sh,sp){
  const e=(E[sh.ease||'smooth']||E.smooth)(sp);let p,tg,f,roll=0;
  if(sh.orbit){const o=sh.orbit,a=lerp(o.a0,o.a1,e)*Math.PI/180,r=lerp(o.r0,o.r1,e);p=[o.c[0]+Math.sin(a)*r,lerp(o.y0,o.y1,e),o.c[2]+Math.cos(a)*r];tg=mix(o.t0,o.t1,e);f=lerp(o.f0,o.f1,e);}
  else if(sh.path){if(!sh._cp){sh._cp=new THREE.CatmullRomCurve3(sh.path.map(v3));sh._cl=new THREE.CatmullRomCurve3(sh.look.map(v3));}p=sh._cp.getPoint(e).toArray();tg=sh._cl.getPoint(e).toArray();f=lerp(sh.f0,sh.f1,e);}
  else{p=mix(sh.from.p,sh.to.p,e);tg=mix(sh.from.t,sh.to.t,e);f=lerp(sh.from.f,sh.to.f,e);roll=lerp(sh.from.roll||0,sh.to.roll||0,e);}
- const s=sh.shake||0;
- if(s){p[0]+=(Math.sin(t*1.7)*.5+Math.sin(t*3.1+1)*.3)*s;p[1]+=(Math.sin(t*2.3+2)*.4+Math.sin(t*4.1)*.2)*s;tg[0]+=Math.sin(t*2.9)*s*.6;tg[1]+=Math.sin(t*3.7+1)*s*.6;}
  return{p,tg,f,roll};
 }
 
@@ -63,22 +61,22 @@ window.render=t=>{
  let acc=0,k=0;for(let j=0;j<ws.length;j++){k=j;if(u*sum<acc+ws[j]||j===ws.length-1)break;acc+=ws[j];}
  const sh=sc.shots[k],sp=clamp((u*sum-acc)/ws[k]);
  const dur=ws[k]/sum*(s.t1-s.t0),t0=s.t0+acc/sum*(s.t1-s.t0),dt=Math.max(0,t-t0);
- const c0=camAt(sh,sp,t);
+ const c0=camAt(sh,sp);
  cam.fov=c0.f;cam.updateProjectionMatrix();cam.position.set(...c0.p);
  const r=c0.roll*Math.PI/180;cam.up.set(Math.sin(r),Math.cos(r),0);cam.lookAt(...c0.tg);cam.updateMatrixWorld();
  for(const n in envs)envs[n].g.visible=(n===sh.env);
  look(sh.look||sh.env);
  glowMat.uniforms.uScale.value=smokeMat.uniforms.uScale.value=H/(2*Math.tan(c0.f*Math.PI/360));
- try{envs[sh.env].update({t,u,sp,dt,dur,scene:si+1,shot:k,cam,L,S:starts});}catch(e){if(!errOnce){console.error('[update '+sh.env+']',e.message,e.stack);errOnce=true;}}
+ try{envs[sh.env].update({t:t*CALM,u,sp,dt:dt*CALM,dur,scene:si+1,shot:sh.idx!==undefined?sh.idx:k,cam,L,S:startsCalm});}catch(e){if(!errOnce){console.error('[update '+sh.env+']',e.message,e.stack);errOnce=true;}}
+ if(sh.env==='jihad'||sh.env==='hold')look(sh.look||sh.env); // no light flicker
  renderer.render(scene,cam);
- // overlays
  const F=sh.fade||0;let o=0;
  if(F>0&&dt<F)o=1-dt/F;
  const nx=sc.shots[k+1];if(nx&&nx.fade&&dur-dt<nx.fade*.5)o=Math.max(o,1-(dur-dt)/(nx.fade*.5));
  if(sh.fadeOut){const rem=(s.t1-t);if(rem<sh.fadeOut)o=Math.max(o,1-rem/sh.fadeOut);}
  fade.style.background=(F>0&&dt<F?sh.fadeColor:nx&&nx.fade&&dur-dt<nx.fade*.5?nx.fadeColor:null)||'#000';
  fade.style.opacity=o.toFixed(3);
- let txt='',kind='';for(const ov of(sc.overlay||[])){if(u>=ov.a&&u<=ov.b){const a=Math.min(1,(u-ov.a)/.05,(ov.b-u)/.05+ (ov.b>=1?1:0));hook.style.opacity=clamp(a).toFixed(2);txt=ov.text;kind=ov.kind;}}
+ let txt='',kind='';for(const ov of(sc.overlay||[])){if(u>=ov.a&&u<=ov.b){const a=Math.min(1,(u-ov.a)/.05,(ov.b>=1?1:(ov.b-u)/.05));hook.style.opacity=clamp(a).toFixed(2);txt=ov.text;kind=ov.kind;}}
  if(txt){hook.className=kind;hook.innerHTML=txt.split('|').join('<br>');}else hook.style.opacity=0;
  cap.textContent=TXT[si];
  return null;
