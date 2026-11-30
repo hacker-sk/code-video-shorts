@@ -7,8 +7,10 @@ import {facility,port,lab,jihad} from './envsC.js';
 
 const cfg=await (await fetch('./scenes.json')).json();
 const W=window.innerWidth,H=window.innerHeight;
+// GitHub runners render WebGL in software: draw at 2/3 resolution, the page scales the canvas to full frame (keeps the render inside the 60 min limit)
+const RS=2/3,RW=Math.round(W*RS),RH=Math.round(H*RS);
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:false,preserveDrawingBuffer:true});
-renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+renderer.setPixelRatio(1);renderer.setSize(RW,RH,false);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
@@ -29,7 +31,6 @@ const est=s=>.6+s.split(/\s+/).length/2.5;
 const D=TXT.map((s,i)=>(T&&T[i])||est(s));
 const S=[];{let cs=.5;D.forEach((d,i)=>{S.push({t0:i===0?0:cs,t1:cs+d});cs+=d;});}
 const starts=S.map(s=>s.t0);starts.push(S[S.length-1].t1);
-// calm: all in-scene animation (walking, particles, spinning machines) runs at half speed
 const CALM=.5,startsCalm=starts.map(x=>x*CALM);
 
 function look(name){
@@ -66,9 +67,9 @@ window.render=t=>{
  const r=c0.roll*Math.PI/180;cam.up.set(Math.sin(r),Math.cos(r),0);cam.lookAt(...c0.tg);cam.updateMatrixWorld();
  for(const n in envs)envs[n].g.visible=(n===sh.env);
  look(sh.look||sh.env);
- glowMat.uniforms.uScale.value=smokeMat.uniforms.uScale.value=H/(2*Math.tan(c0.f*Math.PI/360));
+ glowMat.uniforms.uScale.value=smokeMat.uniforms.uScale.value=RH/(2*Math.tan(c0.f*Math.PI/360));
  try{envs[sh.env].update({t:t*CALM,u,sp,dt:dt*CALM,dur,scene:si+1,shot:sh.idx!==undefined?sh.idx:k,cam,L,S:startsCalm});}catch(e){if(!errOnce){console.error('[update '+sh.env+']',e.message,e.stack);errOnce=true;}}
- if(sh.env==='jihad'||sh.env==='hold')look(sh.look||sh.env); // no light flicker
+ if(sh.env==='jihad'||sh.env==='hold')look(sh.look||sh.env);
  renderer.render(scene,cam);
  const F=sh.fade||0;let o=0;
  if(F>0&&dt<F)o=1-dt/F;
