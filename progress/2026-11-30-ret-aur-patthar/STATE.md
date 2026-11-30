@@ -16,15 +16,16 @@
 - Standing rules: commit the finished reel right away without waiting for approval; one reel per commit; _instructions key at the top of video.json
 
 ## Checklist
-- [ ] 1. Plan saved (01_plan.md)
-- [ ] 2. Caption / voice lines saved (02_lines.md)
+- [x] 1. Plan saved (01_plan.md)
+- [x] 2. Caption / voice lines saved (02_lines.md)
 - [ ] 3. Scene design saved (03_design.md)
 - [ ] 4. Audio plan saved (04_audio.md)
 - [ ] 5. Finished files written once into reels/ret-aur-patthar/ in one commit (starts the run)
 - [ ] 6. Verified started, marked done
 
 ## Decisions made
-- Buffer analysis done on 2026-11-30 (see 01_plan.md once saved); story format chosen from it
+- Buffer analysis done on 2026-11-30 (details in 01_plan.md); story format with a twist chosen from it
+- Hindi captions need a Devanagari font: the reel folder gets a package.json with @fontsource/noto-sans-devanagari (the workflow keeps an existing package.json and runs npm i), loaded by @font-face from node_modules, with system-font fallback
 
 ## Next step
-Save 01_plan.md and 02_lines.md, then 03_design.md and 04_audio.md, then write the reel files in ONE push_files commit.
+Save 03_design.md and 04_audio.md, then write the reel files (index.html, video.json, audio.json, post.json, package.json) in ONE push_files commit.
