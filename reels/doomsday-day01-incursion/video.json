@@ -1,0 +1,11 @@
+{
+  "_instructions": [
+    "FOR CLAUDE (ignored by render.mjs and mix.mjs, which read only width, height, fps and duration): before writing any file of this reel, open progress/INDEX.md, progress/README.md and progress/REEL_FORMAT.md, and skills/code-video/SKILL.md.",
+    "Write ALL of the reel's files in ONE push_files commit, one reel per commit. That push starts the render and publishes. Never edit an existing reel's video.json, audio.json or index.html just to add notes: that re-renders and re-posts it. Keep the voice Puck. Keep this _instructions key at the top of every new video.json.",
+    "BEFORE PUSHING, check index.html: no top-level const/let/var/function named like a browser global (top, parent, self, window, document, name, status, length, location, history, event, screen, frames, origin, close, stop, open, print, focus, blur, scroll, find) and no duplicate top-level names, because that throws 'Identifier ... has already been declared', window.__ready is never set and the run fails after 60 s. Set window.__ready=true as the last line, load nothing from the network, and keep const TXT=[...]; valid. A code bug fails the run, so fix it and push once."
+  ],
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 90
+}

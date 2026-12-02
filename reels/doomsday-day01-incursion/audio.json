@@ -1,0 +1,29 @@
+{
+  "bgm": [
+    { "mood": "mysterious", "fromLine": 0, "toLine": 4, "volume": 0.14 },
+    { "mood": "tense", "fromLine": 5, "toLine": 11, "volume": 0.15 },
+    { "mood": "epic", "fromLine": 12, "toLine": 16, "volume": 0.17 },
+    { "mood": "mysterious", "fromLine": 17, "toLine": 19, "volume": 0.13 }
+  ],
+  "sfx": [
+    { "line": 0, "sound": "whoosh", "volume": 0.5, "dur": 2 },
+    { "line": 0, "offset": 1.3, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Subdrop Low", "volume": 0.8 },
+    { "line": 0, "offset": 1.3, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS", "volume": 0.45 },
+    { "line": 2, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/RISERS/01_RISER", "volume": 0.35, "dur": 2 },
+    { "line": 3, "offset": 1.5, "sound": "whoosh", "volume": 0.5, "dur": 2 },
+    { "line": 4, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Subdrop Low", "volume": 0.6 },
+    { "line": 5, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/RISERS/01_RISER", "volume": 0.3, "dur": 3 },
+    { "line": 9, "sound": "whoosh", "volume": 0.45, "dur": 2 },
+    { "line": 11, "offset": 0.2, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Subdrop Low", "volume": 0.8 },
+    { "line": 11, "offset": 0.6, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS", "volume": 0.4 },
+    { "line": 11, "offset": 1.8, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS", "volume": 0.4 },
+    { "line": 13, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Subdrop Low", "volume": 0.9 },
+    { "line": 13, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS", "volume": 0.6 },
+    { "line": 15, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/RISERS/01_RISER", "volume": 0.5, "dur": 3 },
+    { "line": 16, "offset": 2.0, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Subdrop Low", "volume": 0.9 },
+    { "line": 16, "offset": 2.0, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS", "volume": 0.7 },
+    { "line": 18, "offset": 1.5, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/RISERS/01_RISER", "volume": 0.4, "dur": 2.5 },
+    { "line": 19, "offset": 2.5, "sound": "whoosh", "volume": 0.5, "dur": 2 },
+    { "line": 19, "offset": 6.0, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Subdrop Low", "volume": 0.5 }
+  ]
+}
