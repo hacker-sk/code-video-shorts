@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#06102a}</style></head>
+<body>
+<script>
+const TXT=[
+"Instagram पर ऐसी Reels डालना चाहते हो?",
+"लेकिन बनाएं कैसे, समझ नहीं आता?",
+"कभी Stickman, कभी Pixel Art, कभी शानदार Kahani Reels देखकर लगता है...",
+"काश हमारे पेज पर भी ऐसी Videos होतीं!",
+"पर Animation बनाना हर किसी के बस की बात नहीं.",
+"और बनवाना भी महंगा पड़ता है.",
+"तो टेंशन छोड़ो!",
+"Quark Star Studio पर मिलेंगी अलग-अलग Styles की Animated Videos.",
+"Stickman हो, 8-bit Pixel Art हो,",
+"Facts और Educational Reels हों, या Cinematic 2D Animation.",
+"बस अपना Idea बताओ, और Video बनवाओ!",
+"और सबसे अच्छी बात...",
+"हजारों रुपये खर्च करने की जरूरत नहीं!",
+"Videos सिर्फ़ 129 रुपये से शुरू!",
+"ना Animation सीखना, ना कोई मुश्किल Process.",
+"Telegram Bot खोलो, Style चुनो, Idea भेजो, Order करो!",
+"तो इंतज़ार किस बात का?",
+"अपनी अगली Instagram Reel, Quark Star Studio से बनवाओ!",
+"लिंक पर क्लिक करो, और आज ही अपना पहला Order दो!"
+];
+(function(){
+const W=1080,H=1920;
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.style.cssText='display:block;width:1080px;height:1920px';
+document.body.appendChild(cv);
+const ctx=cv.getContext('2d');
+const FONT="'Noto Sans Devanagari','Mukta','Hind','Nirmala UI',sans-serif";
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const outBack=x=>{x=clamp(x,0,1);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const LB=['STICKMAN ANIMATION','8-BIT PIXEL ART','FACTS & EDUCATION','CINEMATIC 2D'];
+
+function lay(){const st=[],du=[];let c=.5;for(let i=0;i<TXT.length;i++){const e=TXT[i].length*0.075+0.5;const d=(window.__TIMING&&window.__TIMING[i])||e;st.push(c);du.push(d);c+=d;}return{st:st,du:du,end:c};}
+function txt(s,x,y,size,color,weight,align){ctx.font=(weight||800)+' '+size+'px '+FONT;ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(s,x,y);}
+function wrap(s,maxW){const w=s.split(' ');const out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(ctx.measureText(tt).width>maxW&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
+function chip(s,cx,cy,bg,fg,size){ctx.font='800 '+size+'px '+FONT;const w=ctx.measureText(s).width+60;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx-w/2,cy-size*.85,w,size*1.7,size*.85);ctx.fill();txt(s,cx,cy+2,size,fg,800);}
+function kicker(s){chip(s,540,110,'#ffd60a','#111',46);}
+
+function caption(s,lt){
+  ctx.font='800 64px '+FONT;
+  const lines=wrap(s,930);const sc=.88+.12*outBack(lt/.25);
+  ctx.save();ctx.translate(540,1640);ctx.scale(sc,sc);
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle='#000';
+  lines.forEach((ln,n)=>{
+    const y=(n-(lines.length-1)/2)*88;const ws=ln.split(' ');const sp=ctx.measureText(' ').width;
+    let tw=0;ws.forEach(w=>{tw+=ctx.measureText(w).width});tw+=sp*(ws.length-1);
+    let x=-tw/2;
+    ws.forEach(w=>{ctx.strokeText(w,x,y);ctx.fillStyle=/[A-Za-z0-9₹]/.test(w)?'#ffd60a':'#fff';ctx.fillText(w,x,y);x+=ctx.measureText(w).width+sp;});
+  });
+  ctx.restore();
+}
+
+function drawBG(t,dark){
+  const g=ctx.createRadialGradient(540,700,100,540,900,1500);
+  g.addColorStop(0,dark?'#101018':'#0d2f73');g.addColorStop(1,dark?'#000':'#050d26');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=dark?'rgba(255,255,255,.04)':'rgba(90,150,255,.14)';ctx.lineWidth=2;
+  const o=(t*24)%90;
+  for(let x=-90+o;x<W+90;x+=90){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=-90+o;y<H+90;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+}
+
+const SP=['..RRRR..','.RRRRRR.','..SSSS..','.SSKSKS.','..SSSS..','.BBBBBB.','BB.BB.BB','..B..B..'];
+const SPC={R:'#e63946',S:'#ffcf9f',K:'#111',B:'#3a86ff'};
+function card(k,x,y,w,h,t){
+  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,36);ctx.clip();ctx.translate(x,y);
+  if(k===0){
+    ctx.fillStyle='#f3efe4';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#ffb703';ctx.beginPath();ctx.arc(w*.8,h*.22,h*.08,0,7);ctx.fill();
+    const gy=h*.78;ctx.strokeStyle='#222';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke();
+    const s=h*.12,fx=w*(.15+.7*((t*.15)%1)),a=Math.sin(t*8);
+    ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.arc(fx,gy-s*3.1,s*.38,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(fx,gy-s*2.7);ctx.lineTo(fx,gy-s*1.4);
+    ctx.moveTo(fx,gy-s*1.4);ctx.lineTo(fx+a*s*.6,gy);ctx.moveTo(fx,gy-s*1.4);ctx.lineTo(fx-a*s*.6,gy);
+    ctx.moveTo(fx,gy-s*2.4);ctx.lineTo(fx-a*s*.7,gy-s*1.7);ctx.moveTo(fx,gy-s*2.4);ctx.lineTo(fx+a*s*.7,gy-s*1.7);ctx.stroke();
+  } else if(k===1){
+    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a0f5e');g.addColorStop(1,'#0e0630');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    const q=Math.round(h/20);
+    for(let n=0;n<30;n++){ctx.globalAlpha=.4+.6*Math.abs(Math.sin(t*2+n));ctx.fillStyle='#fff';ctx.fillRect(Math.floor(rnd(n)*w/q)*q,Math.floor(rnd(n+50)*h*.6/q)*q,q*.6,q*.6);}
+    ctx.globalAlpha=1;
+    const gy=Math.round(h*.8/q)*q;
+    for(let bx=0;bx<w;bx+=q*2){ctx.fillStyle='#3ddc84';ctx.fillRect(bx,gy,q*2,q);ctx.fillStyle='#8b5a2b';ctx.fillRect(bx,gy+q,q*2,h);}
+    const u=h*.05,px=w*(.15+.7*((t*.12)%1)),jy=-Math.abs(Math.sin(t*3))*h*.15;
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const ch=SP[r][c];if(ch!=='.'){ctx.fillStyle=SPC[ch];ctx.fillRect(Math.round(px+c*u),Math.round(gy-8*u+r*u+jy),u+1,u+1);}}
+  } else if(k===2){
+    ctx.fillStyle='#0b1d3a';ctx.fillRect(0,0,w,h);
+    txt('DID YOU KNOW?',w/2,h*.12,h*.07,'#ffd60a',800);
+    const cx=w/2,cy=h*.52,r=h*.22;
+    const g=ctx.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);g.addColorStop(0,'#5fb3ff');g.addColorStop(1,'#0b4a9e');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();ctx.fillStyle='#3fb55a';
+    for(let n=0;n<3;n++){const ex=cx-r+((t*40+n*r*.9)%(r*2.6))-r*.2;ctx.beginPath();ctx.ellipse(ex,cy+(n-1)*r*.5,r*.35,r*.2,0,0,7);ctx.fill();}
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,cy,r*1.6,r*.55,-.3,0,7);ctx.stroke();
+    const ang=t*2,mx=cx+Math.cos(ang)*r*1.6,my=cy+Math.sin(ang)*r*.55;
+    ctx.fillStyle='#ddd';ctx.beginPath();ctx.arc(mx,my,r*.14,0,7);ctx.fill();
+  } else {
+    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1a0b3b');g.addColorStop(.6,'#ff7a45');g.addColorStop(1,'#ffd27a');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#ffe3a0';ctx.beginPath();ctx.arc(w/2,h*.55,h*.14,0,7);ctx.fill();
+    const cols=['#5b2a6e','#3a1a52','#150a2b'];
+    for(let l=0;l<3;l++){ctx.fillStyle=cols[l];ctx.beginPath();ctx.moveTo(0,h);
+      for(let xx=0;xx<=w;xx+=12){ctx.lineTo(xx,h*(.66+.08*l)-h*(.07+.02*l)*Math.sin(xx*(.008+.002*l)+l*2+t*.4*(l+1)));}
+      ctx.lineTo(w,h);ctx.closePath();ctx.fill();}
+    ctx.fillStyle='#000';ctx.fillRect(0,0,w,h*.08);ctx.fillRect(0,h*.92,w,h*.08);
+  }
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x,y,w,h,36);ctx.stroke();
+}
+
+function phone(cx,cy,w,h,fn){
+  ctx.save();ctx.fillStyle='#0a0a0f';ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,64);ctx.fill();
+  ctx.strokeStyle='#4c6fff';ctx.lineWidth=5;ctx.stroke();
+  const m=22,sx=cx-w/2+m,sy=cy-h/2+m,sw=w-2*m,sh=h-2*m;
+  ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,44);ctx.clip();fn(sx,sy,sw,sh);ctx.restore();
+}
+function feed(t){return function(sx,sy,sw,sh){
+  ctx.fillStyle='#000';ctx.fillRect(sx,sy,sw,sh);
+  const ch=sh*.62+30,o=t*300,b=Math.floor(o/ch),fr=o-b*ch;
+  for(let n=0;n<3;n++){const k=(b+n)%4;card(k,sx+10,sy+n*ch-fr+10,sw-20,ch-20,t+k*1.3);}
+}}
+
+const TG=[
+ {q:'Hi! Welcome to QuarkStar Studio. We make custom animation videos of up to 60 seconds, starting at just ₹129. What would you like to do?',b:['Place an Order','Pricing & Samples','FAQs','Track My Order'],hit:0},
+ {q:'Choose your animation style. Each package is up to 60 sec with script + AI voice-over included.',b:['Stickman: ₹129','8-bit Pixel Art: ₹149','2D Animation: ₹149','Custom Requirement: ₹299'],hit:1},
+ {q:"Tell us your idea in 3–4 lines and we'll write the script for you.",b:[],hit:-1,user:'Mera idea: ek pixel-art kahani'},
+ {q:'Please confirm your order. Style: 8-bit Pixel Art. Voice-over: AI voice-over. Total: ₹149. Submit it?',b:['Submit Order','Start over','Cancel'],hit:0}
+];
+function tg(idx,t){return function(sx,sy,sw,sh){
+  const d=TG[idx];
+  ctx.fillStyle='#9cc58f';ctx.fillRect(sx,sy,sw,sh);
+  ctx.fillStyle='#fff';ctx.fillRect(sx,sy,sw,120);
+  txt('QuarkStar Studio',sx+sw/2,sy+50,40,'#111',700);txt('bot',sx+sw/2,sy+92,28,'#888',500);
+  ctx.font='500 34px '+FONT;const lines=wrap(d.q,sw-130);const bh=lines.length*46+40;const y0=sy+160;
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(sx+24,y0,sw-90,bh,28);ctx.fill();
+  lines.forEach((ln,n)=>{txt(ln,sx+48,y0+40+n*46,34,'#111',500,'left');});
+  let y=y0+bh+24;
+  d.b.forEach((bt,n)=>{
+    const on=(n===d.hit&&(t%1.2)>.6);
+    ctx.fillStyle=on?'#2f9e5b':'rgba(55,100,70,.82)';ctx.beginPath();ctx.roundRect(sx+24,y,sw-48,86,22);ctx.fill();
+    txt(bt,sx+sw/2,y+44,34,'#fff',700);
+    if(on){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(sx+sw*.7,y+60,30,0,7);ctx.fill();}
+    y+=100;
+  });
+  if(d.user){ctx.font='500 34px '+FONT;const uw=ctx.measureText(d.user).width+60;ctx.fillStyle='#e1f7cb';ctx.beginPath();ctx.roundRect(sx+sw-24-uw,y+10,uw,76,26);ctx.fill();txt(d.user,sx+sw-24-uw+30,y+48,34,'#111',500,'left');}
+}}
+
+function logo(cx,cy,s,t){
+  ctx.save();ctx.translate(cx,cy);ctx.shadowColor='rgba(180,210,255,.85)';ctx.shadowBlur=30*s;
+  ctx.rotate(-.32);
+  const g=ctx.createLinearGradient(-340*s,0,340*s,0);g.addColorStop(0,'#555');g.addColorStop(.5,'#fff');g.addColorStop(1,'#8a93a8');
+  ctx.strokeStyle=g;ctx.lineWidth=16*s;ctx.lineCap='round';ctx.beginPath();ctx.ellipse(0,0,340*s,100*s,0,.4,Math.PI*2-.5);ctx.stroke();
+  ctx.rotate(.32);ctx.translate(70*s,40*s);
+  const p=1+.05*Math.sin(t*3),R=150*s*p,Rh=110*s*p,ri=16*s;
+  const g2=ctx.createLinearGradient(0,-R,0,R);g2.addColorStop(0,'#fff');g2.addColorStop(1,'#8f9ab3');ctx.fillStyle=g2;
+  ctx.beginPath();ctx.moveTo(0,-R);ctx.lineTo(ri,-ri);ctx.lineTo(Rh,0);ctx.lineTo(ri,ri);ctx.lineTo(0,R);ctx.lineTo(-ri,ri);ctx.lineTo(-Rh,0);ctx.lineTo(-ri,-ri);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+
+function bigCard(k,t,pop){
+  const sc=.92+.08*outBack(pop*3);
+  ctx.save();ctx.translate(540,740);ctx.scale(sc,sc);card(k,-450,-500,900,1000,t);ctx.restore();
+  chip(LB[k],540,1330,'#ffd60a','#111',52);
+}
+
+window.render=function(t){
+  const L=lay();let i=0;for(let k=0;k<TXT.length;k++){if(t>=L.st[k])i=k;}
+  const lt=Math.max(0,t-L.st[i]),d=L.du[i],lp=clamp(lt/d,0,1);
+  drawBG(t,i>=11&&i<=13);
+  if(i<=1){
+    kicker('ऐसी REELS बनानी हैं?');
+    if(i===0){const kk=[0,1,3][Math.floor(t*1.2)%3];const f=(t*1.2)%1;card(kk,90+(1-ease(f*4))*900,230,900,1000,t);}
+    else{for(let n=0;n<3;n++){const p=ease((lt-n*.12)/.3);ctx.globalAlpha=p;card([0,1,3][n],90,190+n*420+(1-p)*60,900,380,t+n);}ctx.globalAlpha=1;}
+  } else if(i<=3){
+    kicker(i===2?'रोज़ Reels देखते हो?':'काश हमारे पेज पर भी!');
+    phone(540,830,600,1180,feed(t));
+  } else if(i===4){
+    kicker('ANIMATION = मुश्किल');
+    ctx.fillStyle='#10182e';ctx.beginPath();ctx.roundRect(80,230,920,760,28);ctx.fill();ctx.strokeStyle='#4c6fff';ctx.lineWidth=4;ctx.stroke();
+    const cs=['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff924c'];
+    for(let n=0;n<6;n++){for(let m=0;m<4;m++){const bx=100+rnd(n*9+m)*600,bw=100+rnd(n*5+m+3)*200;ctx.fillStyle=cs[n];ctx.fillRect(bx,270+n*110,bw,70);}}
+    const px=100+(lt*300)%880;ctx.fillStyle='#fff';ctx.fillRect(px,250,6,720);
+    txt('?',540+Math.sin(t*6)*20,1180,380,'#ff595e',800);
+  } else if(i===5){
+    kicker('बनवाना भी महंगा!');
+    ctx.save();ctx.translate(540,760);ctx.rotate(-.14+Math.sin(t*4)*.02);const sc=outBack(lt/.4);ctx.scale(sc,sc);
+    ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(-380,-260,760,520,50);ctx.fill();
+    txt('₹₹₹₹',0,0,230,'#111',800);
+    ctx.strokeStyle='#e63946';ctx.lineWidth=26;ctx.lineCap='round';const pr=ease((lt-.5)/.4);ctx.beginPath();ctx.moveTo(-380,-260);ctx.lineTo(-380+760*pr,-260+520*pr);ctx.stroke();
+    ctx.restore();
+  } else if(i===6){
+    const sc=outBack(lt/.35);ctx.save();ctx.translate(540,760);ctx.scale(sc,sc);txt('तो टेंशन छोड़ो!',0,0,140,'#fff',800);ctx.restore();
+    logo(540,1150,.55,t);
+  } else if(i===7){
+    chip('INTRODUCING',540,200,'#ffd60a','#111',46);
+    logo(540,560,1,t);
+    txt('QUARK STAR STUDIO',540,860,92,'#fff',800);
+    for(let n=0;n<4;n++){const p=ease((lt-n*.15)/.4);ctx.globalAlpha=p;card(n,70+n*245,1010+(1-p)*80,225,320,t+n);}ctx.globalAlpha=1;
+  } else if(i<=9){
+    let k,seg;
+    if(i===8){k=lp<.5?0:1;seg=lp<.5?lt:lt-d/2;}else{k=lp<.5?2:3;seg=lp<.5?lt:lt-d/2;}
+    kicker('अपनी पसंद की Style');
+    bigCard(k,t,seg);
+  } else if(i===10){
+    kicker('YOUR IDEA → YOUR REEL');
+    const pos=[[90,230],[560,230],[90,700],[560,700]];
+    for(let n=0;n<4;n++){const p=ease((lt-n*.1)/.3);ctx.globalAlpha=p;card(n,pos[n][0],pos[n][1],430,430,t+n*1.7);}ctx.globalAlpha=1;
+    ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(90,1190,900,120,40);ctx.fill();
+    txt('YOUR IDEA → YOUR ANIMATED REEL',540,1252,44,'#111',800);
+  } else if(i===11){
+    ctx.globalAlpha=.35+.25*Math.sin(t*5);txt('₹',540,760,720,'#ffd60a',800);ctx.globalAlpha=1;
+  } else if(i===12){
+    txt('₹10,000?',540,720,200,'#fff',800);
+    const pr=ease((lt-.3)/.5);ctx.strokeStyle='#e63946';ctx.lineWidth=24;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(100,820-200*pr*.0);ctx.lineTo(100+880*pr,820-200*pr*.0-20*pr);ctx.stroke();
+    txt('इतना नहीं लगेगा!',540,1040,84,'#ffd60a',800);
+  } else if(i===13){
+    const fl=Math.max(0,1-lt/.25);ctx.fillStyle='rgba(255,255,255,'+(fl*.6)+')';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(255,214,10,'+Math.max(0,.8-lt)+')';ctx.lineWidth=10;ctx.beginPath();ctx.arc(540,700,100+lt*900,0,7);ctx.stroke();
+    const sc=outBack(lt/.3);ctx.save();ctx.translate(540,700);ctx.scale(sc,sc);txt('₹129',0,0,330,'#ffd60a',800);ctx.restore();
+    txt('से शुरू',540,940,100,'#fff',800);
+    txt('Stickman ₹129  ·  8-bit Pixel Art ₹149',540,1110,44,'#cfe0ff',700);
+    txt('2D Animation ₹149  ·  Custom ₹299',540,1175,44,'#cfe0ff',700);
+    txt('60 sec तक · Script + AI Voice-over',540,1260,42,'#fff',600);
+  } else if(i===14){
+    kicker('TELEGRAM BOT');
+    phone(540,820,560,1160,tg(0,t));
+  } else if(i===15){
+    const s=Math.min(2,Math.floor(lp*3));
+    kicker(['STEP 1 · STYLE चुनो','STEP 2 · IDEA भेजो','STEP 3 · ORDER करो'][s]);
+    phone(540,820,560,1160,tg(1+s,t));
+  } else if(i===16){
+    kicker('तो इंतज़ार किस बात का?');
+    const kk=Math.floor(lt*5)%4;card(kk,90,230,900,1000,t);chip(LB[kk],540,1300,'#ffd60a','#111',48);
+  } else if(i===17){
+    logo(540,520,1,t);txt('QUARK STAR STUDIO',540,820,92,'#fff',800);
+    txt('आपके Ideas, अब Animated Reels',540,960,56,'#cfe0ff',700);
+  } else {
+    logo(540,300,.6,t);txt('QUARK STAR STUDIO',540,520,70,'#fff',800);
+    chip('@QuarkStar_animation_bot',540,760,'#2aabee','#fff',48);
+    const pu=1+.05*Math.sin(t*8);ctx.save();ctx.translate(540,990);ctx.scale(pu,pu);
+    ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(-300,-80,600,160,60);ctx.fill();txt('ORDER NOW ▶',0,4,76,'#111',800);ctx.restore();
+    txt('₹129 से शुरू',540,1200,80,'#fff',800);
+    txt('t.me/QuarkStar_animation_bot',540,1310,40,'#9fb4de',600);
+  }
+  caption(TXT[i],lt);
+};
+window.__ready=true;
+})();
+</script>
+</body></html>
