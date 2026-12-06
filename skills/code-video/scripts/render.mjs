@@ -6,6 +6,7 @@
 // Size, frame rate and length come from video.json in the current folder ({"width":1080,"height":1920,"fps":30,"duration":10}).
 // The video and the stills share it, so stills can't come out landscape while the video is portrait; command-line flags override it.
 // If timing.json (from tts.mjs) is in the folder, its total replaces the duration and its per-line seconds are given to the page as window.__TIMING, so the video follows the voice-over.
+// If the project folder has a prep.sh, it is run once before rendering (e.g. to cut sample videos into frames the page can draw).
 // Usage:
 //   node <skill>/scripts/render.mjs index.html video.mp4 [--audio music.wav]
 //   node <skill>/scripts/render.mjs index.html --stills 0,0.5,2.5,4.5 --outdir check     look at a few frames first
@@ -14,7 +15,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const ROOT = process.cwd();
@@ -32,6 +33,7 @@ const W = +opt('width', cfg.width ?? 1920), H = +opt('height', cfg.height ?? 108
 const stills = opt('stills', null), outdir = opt('outdir', 'check'), audio = opt('audio', null);
 if (!page || (!out && !stills)) { console.error('usage: see the comment at the top of this file'); process.exit(1); }
 if (out && (W % 2 || H % 2)) { console.error(`H.264 needs an even width and height, got ${W}x${H}: change video.json (stills don't have this limit)`); process.exit(1); }
+if (fs.existsSync(path.join(ROOT, 'prep.sh'))) { const r = spawnSync('bash', ['prep.sh'], { stdio: 'inherit' }); if (r.status !== 0) console.error('[prep.sh failed] continuing without its files'); }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
