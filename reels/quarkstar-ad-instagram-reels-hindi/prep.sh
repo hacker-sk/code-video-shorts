@@ -1,7 +1,8 @@
 #!/bin/bash
 # Cuts the muted sample videos in assets/quarkstar-ad/videos into JPEG frames (15 per second) under frames/<id>/ so index.html can draw them.
-# Only the picture is used: the samples' own sound is never added to the ad. Runs automatically from render.mjs.
+# Only the picture is used: the videos' own sound is never added to the ad. Runs automatically from render.mjs.
 V="${GITHUB_WORKSPACE:-$(cd ../.. && pwd)}/assets/quarkstar-ad/videos"
+cp "$(dirname "$V")/views.json" ./views.json 2>/dev/null || echo '{}' > views.json
 ex() {
   id="$1"
   f=$(find "$V" -maxdepth 1 -type f -name "$2" | head -1)

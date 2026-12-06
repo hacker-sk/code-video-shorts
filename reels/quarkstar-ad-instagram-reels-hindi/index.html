@@ -34,32 +34,16 @@ const ease=x=>{x=clamp(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const outBack=x=>{x=clamp(x,0,1);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const LB={stick:'STICKMAN ANIMATION',pixel:'8-BIT PIXEL ART',facts:'FACTS & EDUCATION',nature:'2D ANIMATION',kahani:'KAHANI REELS',dfm:'APP PROMO'};
-// sample videos cut into frames by prep.sh: seconds long, start offset, code-drawn fallback kind if frames are missing
 const MD={stick:46.8,kahani:45.3,nature:23.4,dfm:26.4,facts:50.2};
 const OFF={stick:2,kahani:0,nature:0,dfm:8,facts:3};
 const FB={stick:0,kahani:0,nature:3,dfm:2,facts:2};
 const FR=15;
-const IM=new Map();let DRY=false,NEED=[];
+const IM=new Map();let DRY=false,NEED=[],VIEWS=null;
 
 function lay(){const st=[],du=[];let c=.5;for(let i=0;i<TXT.length;i++){const e=TXT[i].length*0.075+0.5;const d=(window.__TIMING&&window.__TIMING[i])||e;st.push(c);du.push(d);c+=d;}return{st:st,du:du,end:c};}
 function txt(s,x,y,size,color,weight,align){ctx.font=(weight||800)+' '+size+'px '+FONT;ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(s,x,y);}
-function wrap(s,maxW){const w=s.split(' ');const out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(ctx.measureText(tt).width>maxW&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
 function chip(s,cx,cy,bg,fg,size){ctx.font='800 '+size+'px '+FONT;const w=ctx.measureText(s).width+60;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx-w/2,cy-size*.85,w,size*1.7,size*.85);ctx.fill();txt(s,cx,cy+2,size,fg,800);}
 function kicker(s){chip(s,540,110,'#ffd60a','#111',46);}
-
-function caption(s,lt){
-  ctx.font='800 64px '+FONT;
-  const lines=wrap(s,930);const sc=.88+.12*outBack(lt/.25);
-  ctx.save();ctx.translate(540,1640);ctx.scale(sc,sc);
-  ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle='#000';
-  lines.forEach((ln,n)=>{
-    const y=(n-(lines.length-1)/2)*88;const ws=ln.split(' ');const sp=ctx.measureText(' ').width;
-    let tw=0;ws.forEach(w=>{tw+=ctx.measureText(w).width});tw+=sp*(ws.length-1);
-    let x=-tw/2;
-    ws.forEach(w=>{ctx.strokeText(w,x,y);ctx.fillStyle=/[A-Za-z0-9₹]/.test(w)?'#ffd60a':'#fff';ctx.fillText(w,x,y);x+=ctx.measureText(w).width+sp;});
-  });
-  ctx.restore();
-}
 
 function drawBG(t,dark){
   const g=ctx.createRadialGradient(540,700,100,540,900,1500);
@@ -119,20 +103,52 @@ function card(k,x,y,w,h,t){
 }
 
 function fkey(id,t){const dur=MD[id];const tt=(((t+OFF[id])%dur)+dur)%dur;const n=Math.min(Math.floor(dur*FR),Math.floor(tt*FR)+1);return id+'/'+String(n).padStart(4,'0');}
-function show(id,x,y,w,h,t,badge){
-  if(id==='pixel'){card(1,x,y,w,h,t);}
-  else{
-    const k=fkey(id,t);
-    if(DRY)NEED.push(k);
-    const im=IM.get(k);
-    if(im){
-      ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,36);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(x,y,w,h);
-      const r=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;
-      ctx.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore();
-      ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x,y,w,h,36);ctx.stroke();
-    } else card(FB[id],x,y,w,h,t);
+function show(id,x,y,w,h,t){
+  if(id==='pixel'){card(1,x,y,w,h,t);return;}
+  const k=fkey(id,t);
+  if(DRY)NEED.push(k);
+  const im=IM.get(k);
+  if(im){
+    ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,36);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(x,y,w,h);
+    const r=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;
+    ctx.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore();
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(x,y,w,h,36);ctx.stroke();
+  } else card(FB[id],x,y,w,h,t);
+}
+// Instagram-grid tile: cover-cropped video frame, play icon and the real view count from views.json
+function tile(id,x,y,w,h,t){
+  const k=fkey(id,t);
+  if(DRY)NEED.push(k);
+  const im=IM.get(k);
+  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  if(im){const r=Math.max(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;ctx.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);}
+  else{ctx.fillStyle='#222';ctx.fillRect(x,y,w,h);}
+  const g=ctx.createLinearGradient(0,y+h-130,0,y+h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.65)');ctx.fillStyle=g;ctx.fillRect(x,y+h-130,w,130);
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x+22,y+h-62);ctx.lineTo(x+22,y+h-22);ctx.lineTo(x+54,y+h-42);ctx.closePath();ctx.fill();
+  const v=VIEWS&&VIEWS[id];
+  if(v){ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=8;txt(String(v),x+68,y+h-42,40,'#fff',700,'left');}
+  ctx.restore();
+}
+function igGrid(t,lt){
+  const dy=-clamp(lt/3,0,1)*40;
+  ctx.save();ctx.translate(0,dy);
+  ctx.fillStyle='#000';ctx.fillRect(0,170,W,H);
+  const g=ctx.createLinearGradient(60,190,200,330);g.addColorStop(0,'#feda75');g.addColorStop(.5,'#d62976');g.addColorStop(1,'#4f5bd5');
+  ctx.strokeStyle=g;ctx.lineWidth=8;ctx.beginPath();ctx.arc(150,260,72,0,7);ctx.stroke();
+  ctx.fillStyle='#1c1c24';ctx.beginPath();ctx.arc(150,260,60,0,7);ctx.fill();
+  txt('★',150,262,56,'#cfd8ff',800);
+  txt('आपका Page',260,235,52,'#fff',800,'left');
+  txt('Animated Reels',260,295,38,'#9aa0b4',600,'left');
+  ctx.fillStyle='#262626';ctx.fillRect(0,365,W,3);ctx.fillStyle='#fff';ctx.fillRect(0,362,360,6);
+  txt('▶ REELS',180,335,34,'#fff',800);
+  const ids=['stick','facts','nature','kahani','dfm'];
+  for(let n=0;n<6;n++){
+    const col=n%3,row=Math.floor(n/3),x=col*361,y=380+row*481,p=ease((lt-n*.1)/.3);
+    ctx.globalAlpha=p;
+    if(n<5)tile(ids[n],x,y,358,478,t);
+    else{ctx.fillStyle='#14141c';ctx.fillRect(x,y,358,478);txt('+',x+179,y+190,150,'#ffd60a',800);txt('आपकी Reel?',x+179,y+330,44,'#ffd60a',800);}
   }
-  if(badge&&w>500)chip('SAMPLE',x+110,y+52,'rgba(0,0,0,.65)','#fff',30);
+  ctx.globalAlpha=1;ctx.restore();
 }
 async function loadAll(keys){
   const uniq=[...new Set(keys)];
@@ -147,12 +163,6 @@ function phone(cx,cy,w,h,fn){
   const m=22,sx=cx-w/2+m,sy=cy-h/2+m,sw=w-2*m,sh=h-2*m;
   ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,44);ctx.clip();fn(sx,sy,sw,sh);ctx.restore();
 }
-function feed(t){return function(sx,sy,sw,sh){
-  ctx.fillStyle='#000';ctx.fillRect(sx,sy,sw,sh);
-  const ids=['kahani','stick','nature','facts','dfm'];
-  const cw=sw-20,ch=cw*16/9+20,o=t*320,b=Math.floor(o/ch),fr=o-b*ch;
-  for(let n=0;n<3;n++){show(ids[(b+n)%5],sx+10,sy+n*ch-fr+10,cw,ch-20,t,false);}
-}}
 
 const TG=[
  {q:'Hi! Welcome to QuarkStar Studio. We make custom animation videos of up to 60 seconds, starting at just ₹129. What would you like to do?',b:['Place an Order','Pricing & Samples','FAQs','Track My Order'],hit:0},
@@ -160,12 +170,13 @@ const TG=[
  {q:"Tell us your idea in 3–4 lines and we'll write the script for you.",b:[],hit:-1,user:'Mera idea: ek pixel-art kahani'},
  {q:'Please confirm your order. Style: 8-bit Pixel Art. Voice-over: AI voice-over. Total: ₹149. Submit it?',b:['Submit Order','Start over','Cancel'],hit:0}
 ];
+function wrapT(s,maxW){const w=s.split(' ');const out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(ctx.measureText(tt).width>maxW&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
 function tg(idx,t){return function(sx,sy,sw,sh){
   const d=TG[idx];
   ctx.fillStyle='#9cc58f';ctx.fillRect(sx,sy,sw,sh);
   ctx.fillStyle='#fff';ctx.fillRect(sx,sy,sw,120);
   txt('QuarkStar Studio',sx+sw/2,sy+50,40,'#111',700);txt('bot',sx+sw/2,sy+92,28,'#888',500);
-  ctx.font='500 34px '+FONT;const lines=wrap(d.q,sw-130);const bh=lines.length*46+40;const y0=sy+160;
+  ctx.font='500 34px '+FONT;const lines=wrapT(d.q,sw-130);const bh=lines.length*46+40;const y0=sy+160;
   ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(sx+24,y0,sw-90,bh,28);ctx.fill();
   lines.forEach((ln,n)=>{txt(ln,sx+48,y0+40+n*46,34,'#111',500,'left');});
   let y=y0+bh+24;
@@ -193,8 +204,8 @@ function logo(cx,cy,s,t){
 
 function bigCard(id,t,pop){
   const sc=.92+.08*outBack(pop*3);
-  ctx.save();ctx.translate(540,760);ctx.scale(sc,sc);show(id,-315,-560,630,1120,t,true);ctx.restore();
-  chip(LB[id],540,1390,'#ffd60a','#111',52);
+  ctx.save();ctx.translate(540,800);ctx.scale(sc,sc);show(id,-315,-560,630,1120,t);ctx.restore();
+  chip(LB[id],540,1450,'#ffd60a','#111',52);
 }
 
 function scene(t){
@@ -204,21 +215,21 @@ function scene(t){
   if(i<=1){
     kicker('ऐसी REELS बनानी हैं?');
     const ids=['stick','facts','nature'];
-    if(i===0){const sp=1.2,kk=ids[Math.floor(t*sp)%3],f=(t*sp)%1;show(kk,220+(1-ease(f*4))*900,190,640,1138,t,true);}
-    else{for(let n=0;n<3;n++){const p=ease((lt-n*.12)/.3);ctx.globalAlpha=p;show(ids[n],20+n*360,300+(1-p)*60,320,569,t,false);}ctx.globalAlpha=1;}
+    if(i===0){const sp=1.2,kk=ids[Math.floor(t*sp)%3],f=(t*sp)%1;show(kk,220+(1-ease(f*4))*900,230,640,1138,t);}
+    else{for(let n=0;n<3;n++){const p=ease((lt-n*.12)/.3);ctx.globalAlpha=p;show(ids[n],20+n*360,400+(1-p)*60,320,569,t);}ctx.globalAlpha=1;}
   } else if(i<=3){
-    kicker(i===2?'रोज़ Reels देखते हो?':'काश हमारे पेज पर भी!');
-    phone(540,830,600,1180,feed(t));
+    kicker(i===2?'ऐसी Reels देखकर लगता है...':'काश हमारे पेज पर भी!');
+    igGrid(t,i===2?lt:lt+L.du[2]);
   } else if(i===4){
     kicker('ANIMATION = मुश्किल');
-    ctx.fillStyle='#10182e';ctx.beginPath();ctx.roundRect(80,230,920,760,28);ctx.fill();ctx.strokeStyle='#4c6fff';ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle='#10182e';ctx.beginPath();ctx.roundRect(80,300,920,760,28);ctx.fill();ctx.strokeStyle='#4c6fff';ctx.lineWidth=4;ctx.stroke();
     const cs=['#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff924c'];
-    for(let n=0;n<6;n++){for(let m=0;m<4;m++){const bx=100+rnd(n*9+m)*600,bw=100+rnd(n*5+m+3)*200;ctx.fillStyle=cs[n];ctx.fillRect(bx,270+n*110,bw,70);}}
-    const px=100+(lt*300)%880;ctx.fillStyle='#fff';ctx.fillRect(px,250,6,720);
-    txt('?',540+Math.sin(t*6)*20,1180,380,'#ff595e',800);
+    for(let n=0;n<6;n++){for(let m=0;m<4;m++){const bx=100+rnd(n*9+m)*600,bw=100+rnd(n*5+m+3)*200;ctx.fillStyle=cs[n];ctx.fillRect(bx,340+n*110,bw,70);}}
+    const px=100+(lt*300)%880;ctx.fillStyle='#fff';ctx.fillRect(px,320,6,720);
+    txt('?',540+Math.sin(t*6)*20,1280,380,'#ff595e',800);
   } else if(i===5){
     kicker('बनवाना भी महंगा!');
-    ctx.save();ctx.translate(540,760);ctx.rotate(-.14+Math.sin(t*4)*.02);const sc=outBack(lt/.4);ctx.scale(sc,sc);
+    ctx.save();ctx.translate(540,820);ctx.rotate(-.14+Math.sin(t*4)*.02);const sc=outBack(lt/.4);ctx.scale(sc,sc);
     ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(-380,-260,760,520,50);ctx.fill();
     txt('₹₹₹₹',0,0,230,'#111',800);
     ctx.strokeStyle='#e63946';ctx.lineWidth=26;ctx.lineCap='round';const pr=ease((lt-.5)/.4);ctx.beginPath();ctx.moveTo(-380,-260);ctx.lineTo(-380+760*pr,-260+520*pr);ctx.stroke();
@@ -228,10 +239,10 @@ function scene(t){
     logo(540,1150,.55,t);
   } else if(i===7){
     chip('INTRODUCING',540,200,'#ffd60a','#111',46);
-    logo(540,520,1,t);
-    txt('QUARK STAR STUDIO',540,790,92,'#fff',800);
+    logo(540,560,1,t);
+    txt('QUARK STAR STUDIO',540,860,92,'#fff',800);
     const ids=['stick','pixel','facts','nature'];
-    for(let n=0;n<4;n++){const p=ease((lt-n*.15)/.4);ctx.globalAlpha=p;show(ids[n],60+n*255,950+(1-p)*80,230,409,t+n,false);}ctx.globalAlpha=1;
+    for(let n=0;n<4;n++){const p=ease((lt-n*.15)/.4);ctx.globalAlpha=p;show(ids[n],60+n*255,1020+(1-p)*80,230,409,t+n);}ctx.globalAlpha=1;
   } else if(i<=9){
     let id;
     if(i===8){id=lp<.5?'stick':'pixel';}else{id=lp<.5?'facts':'nature';}
@@ -241,50 +252,50 @@ function scene(t){
   } else if(i===10){
     kicker('YOUR IDEA → YOUR REEL');
     const ids=['stick','pixel','facts','nature'],sh=['STICKMAN','PIXEL ART','FACTS','2D'];
-    for(let n=0;n<4;n++){const p=ease((lt-n*.1)/.3);ctx.globalAlpha=p;show(ids[n],10+n*270,330,250,444,t+n*1.7,false);txt(sh[n],135+n*270,810,30,'#cfe0ff',800);}ctx.globalAlpha=1;
-    ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(60,930,960,140,44);ctx.fill();
-    txt('YOUR IDEA → YOUR ANIMATED REEL',540,1002,48,'#111',800);
-    txt('+ Kahani · Motivation · Custom',540,1180,44,'#cfe0ff',700);
+    for(let n=0;n<4;n++){const p=ease((lt-n*.1)/.3);ctx.globalAlpha=p;show(ids[n],10+n*270,380,250,444,t+n*1.7);txt(sh[n],135+n*270,860,30,'#cfe0ff',800);}ctx.globalAlpha=1;
+    ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(60,980,960,140,44);ctx.fill();
+    txt('YOUR IDEA → YOUR ANIMATED REEL',540,1052,48,'#111',800);
+    txt('+ Kahani · Motivation · Custom',540,1240,44,'#cfe0ff',700);
   } else if(i===11){
-    ctx.globalAlpha=.35+.25*Math.sin(t*5);txt('₹',540,760,720,'#ffd60a',800);ctx.globalAlpha=1;
+    ctx.globalAlpha=.35+.25*Math.sin(t*5);txt('₹',540,800,720,'#ffd60a',800);ctx.globalAlpha=1;
   } else if(i===12){
-    txt('₹10,000?',540,720,200,'#fff',800);
-    const pr=ease((lt-.3)/.5);ctx.strokeStyle='#e63946';ctx.lineWidth=24;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(100,820);ctx.lineTo(100+880*pr,820-20*pr);ctx.stroke();
-    txt('इतना नहीं लगेगा!',540,1040,84,'#ffd60a',800);
+    txt('₹10,000?',540,760,200,'#fff',800);
+    const pr=ease((lt-.3)/.5);ctx.strokeStyle='#e63946';ctx.lineWidth=24;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(100,860);ctx.lineTo(100+880*pr,860-20*pr);ctx.stroke();
+    txt('इतना नहीं लगेगा!',540,1100,84,'#ffd60a',800);
   } else if(i===13){
     const fl=Math.max(0,1-lt/.25);ctx.fillStyle='rgba(255,255,255,'+(fl*.6)+')';ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='rgba(255,214,10,'+Math.max(0,.8-lt)+')';ctx.lineWidth=10;ctx.beginPath();ctx.arc(540,700,100+lt*900,0,7);ctx.stroke();
-    const sc=outBack(lt/.3);ctx.save();ctx.translate(540,700);ctx.scale(sc,sc);txt('₹129',0,0,330,'#ffd60a',800);ctx.restore();
-    txt('से शुरू',540,940,100,'#fff',800);
-    txt('Stickman ₹129  ·  8-bit Pixel Art ₹149',540,1110,44,'#cfe0ff',700);
-    txt('2D Animation ₹149  ·  Custom ₹299',540,1175,44,'#cfe0ff',700);
-    txt('60 sec तक · Script + AI Voice-over',540,1260,42,'#fff',600);
+    ctx.strokeStyle='rgba(255,214,10,'+Math.max(0,.8-lt)+')';ctx.lineWidth=10;ctx.beginPath();ctx.arc(540,740,100+lt*900,0,7);ctx.stroke();
+    const sc=outBack(lt/.3);ctx.save();ctx.translate(540,740);ctx.scale(sc,sc);txt('₹129',0,0,330,'#ffd60a',800);ctx.restore();
+    txt('से शुरू',540,990,100,'#fff',800);
+    txt('Stickman ₹129  ·  8-bit Pixel Art ₹149',540,1160,44,'#cfe0ff',700);
+    txt('2D Animation ₹149  ·  Custom ₹299',540,1225,44,'#cfe0ff',700);
+    txt('60 sec तक · Script + AI Voice-over',540,1310,42,'#fff',600);
   } else if(i===14){
     kicker('TELEGRAM BOT');
-    phone(540,820,560,1160,tg(0,t));
+    phone(540,900,600,1240,tg(0,t));
   } else if(i===15){
     const s=Math.min(2,Math.floor(lp*3));
     kicker(['STEP 1 · STYLE चुनो','STEP 2 · IDEA भेजो','STEP 3 · ORDER करो'][s]);
-    phone(540,820,560,1160,tg(1+s,t));
+    phone(540,900,600,1240,tg(1+s,t));
   } else if(i===16){
     kicker('तो इंतज़ार किस बात का?');
     const ids=['stick','kahani','facts','nature','dfm'],id=ids[Math.floor(lt*5)%5];
-    show(id,225,190,630,1120,t,true);chip(LB[id],540,1390,'#ffd60a','#111',48);
+    show(id,225,230,630,1120,t);chip(LB[id],540,1450,'#ffd60a','#111',48);
   } else if(i===17){
-    logo(540,520,1,t);txt('QUARK STAR STUDIO',540,820,92,'#fff',800);
-    txt('आपके Ideas, अब Animated Reels',540,960,56,'#cfe0ff',700);
+    logo(540,560,1,t);txt('QUARK STAR STUDIO',540,860,92,'#fff',800);
+    txt('आपके Ideas, अब Animated Reels',540,1000,56,'#cfe0ff',700);
   } else {
-    logo(540,300,.6,t);txt('QUARK STAR STUDIO',540,520,70,'#fff',800);
-    chip('@QuarkStar_animation_bot',540,760,'#2aabee','#fff',48);
-    const pu=1+.05*Math.sin(t*8);ctx.save();ctx.translate(540,990);ctx.scale(pu,pu);
+    logo(540,330,.6,t);txt('QUARK STAR STUDIO',540,550,70,'#fff',800);
+    chip('@QuarkStar_animation_bot',540,800,'#2aabee','#fff',48);
+    const pu=1+.05*Math.sin(t*8);ctx.save();ctx.translate(540,1060);ctx.scale(pu,pu);
     ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(-300,-80,600,160,60);ctx.fill();txt('ORDER NOW ▶',0,4,76,'#111',800);ctx.restore();
-    txt('₹129 से शुरू',540,1200,80,'#fff',800);
-    txt('t.me/QuarkStar_animation_bot',540,1310,40,'#9fb4de',600);
+    txt('₹129 से शुरू',540,1290,80,'#fff',800);
+    txt('t.me/QuarkStar_animation_bot',540,1400,40,'#9fb4de',600);
   }
-  caption(TXT[i],lt);
 }
 
 window.render=async function(t){
+  if(VIEWS===null){try{VIEWS=await (await fetch('views.json')).json();}catch(e){VIEWS={};}}
   NEED=[];DRY=true;scene(t);DRY=false;
   await loadAll(NEED);
   scene(t);
