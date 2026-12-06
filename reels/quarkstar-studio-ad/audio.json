@@ -1,0 +1,36 @@
+{
+  "bgm": [
+    { "sound": "bgm/FormulaFantasy", "fromLine": 0, "toLine": 8, "volume": 0.16 },
+    { "sound": "bgm/Otto", "fromLine": 9, "volume": 0.16 }
+  ],
+  "bgmVolume": 0.16,
+  "sfx": [
+    { "line": 0, "offset": 0, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Epic Cinematic Trailer Impact - Pack 2/Epic Cinematic Trailer Impact - 01", "volume": 0.5, "dur": 2.5 },
+    { "line": 1, "offset": 0, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS/Whoosh hit", "volume": 0.45, "dur": 1.5 },
+    { "line": 2, "offset": 0, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/HIT WHOOSH (1)", "volume": 0.45, "dur": 1.5 },
+    { "line": 3, "offset": 0, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS/Deep whoosh hit", "volume": 0.45, "dur": 1.5 },
+    { "line": 4, "offset": 0.15, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/ui-pop-up-14-197900", "volume": 0.45 },
+    { "line": 4, "offset": 0.55, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/ui-pop-up-15-197897", "volume": 0.45 },
+    { "line": 4, "offset": 0.95, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/multi-pop-6-188170", "volume": 0.45 },
+    { "line": 5, "offset": 0.9, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS/Solid hit one", "volume": 0.5, "dur": 1.5 },
+    { "line": 6, "offset": 0.85, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS/Solid hit two", "volume": 0.5, "dur": 1.5 },
+    { "line": 7, "offset": 0, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/360-riser-impact-370401", "volume": 0.4, "dur": 1.3 },
+    { "line": 7, "offset": 1.3, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS/Deep solid hit", "volume": 0.5, "dur": 3 },
+    { "line": 7, "offset": 1.35, "sound": "Cash Register 1", "volume": 0.4, "dur": 2 },
+    { "line": 8, "offset": 0.25, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/Digital Click - 1", "volume": 0.45, "dur": 1 },
+    { "line": 8, "offset": 0.5, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/Digital Click - 3", "volume": 0.45, "dur": 1 },
+    { "line": 8, "offset": 0.75, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/Digital Click - 7", "volume": 0.45, "dur": 1 },
+    { "line": 8, "offset": 1.0, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/Digital Click - 8", "volume": 0.45, "dur": 1 },
+    { "line": 8, "offset": 1.4, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/mix/floraphonic-ui-pop-up-5-197889", "volume": 0.45 },
+    { "line": 8, "offset": 2.2, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Digital HUD Interface Sounds/Notification", "volume": 0.4 },
+    { "line": 9, "offset": 0.1, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/notification-ping-372479", "volume": 0.4, "dur": 2 },
+    { "line": 9, "offset": 1.5, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Buttons/Button_03", "volume": 0.45, "dur": 1.2 },
+    { "line": 9, "offset": 2.8, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Buttons/Button_05", "volume": 0.45, "dur": 1.2 },
+    { "line": 10, "offset": 0.8, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Buttons/Button_08", "volume": 0.45, "dur": 1.2 },
+    { "line": 10, "offset": 1.3, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/new-notification-08-352461", "volume": 0.4, "dur": 1.5 },
+    { "line": 10, "offset": 2.2, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/bubble-pop-293342", "volume": 0.45, "dur": 1 },
+    { "line": 11, "offset": 0, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/MIX/Cinematic Boom 3", "volume": 0.5, "dur": 3 },
+    { "line": 11, "offset": 0.3, "sound": "sfx/1000+UR.FASTEDITOR SFX/336 SFX/HITS/Gleam hit", "volume": 0.4, "dur": 3 },
+    { "line": 12, "offset": 0.1, "sound": "sfx/1000+UR.FASTEDITOR SFX/450 cinematic sound effects/Buttons/Button_01", "volume": 0.45, "dur": 1.5 }
+  ]
+}
