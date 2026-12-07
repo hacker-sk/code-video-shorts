@@ -3,10 +3,11 @@
     "Read progress/INDEX.md, progress/README.md and progress/REEL_FORMAT.md (and CLAUDE.md) and skills/code-video/SKILL.md before touching this reel.",
     "Save plan, lines, design and audio plan to progress/ as you go; write all of the reel's files in ONE push_files commit (index.html, video.json, audio.json, post.json) because that push starts the render and publish; commit right away without waiting for approval; one reel per commit.",
     "BEFORE PUSHING, check index.html: no top-level const/let/var/function named like a browser global (top, parent, self, window, document, name, status, length, location, history, event, screen, frames, origin, close, stop, open, print, focus, blur, scroll, find) and no duplicate top-level names, because that throws 'Identifier ... has already been declared', window.__ready is never set and the run fails after 60 s. Set window.__ready=true as the last line, load nothing from the network, and keep const TXT=[...]; valid. A code bug fails the run, so fix it and push once.",
-    "This is the Quark Star Studio Hindi ad (Instagram Reels / Facebook Reels, 45-50 s, Telegram bot conversion). The user's real reels are in assets/quarkstar-ad/videos (picture only, no sound); prep.sh cuts them into frames and copies assets/quarkstar-ad/views.json (the real view counts shown on the Instagram-grid scene; never invent counts). No on-screen captions, no SAMPLE tag. Prices must stay exact: Stickman 129, 8-bit Pixel Art 149, 2D Animation 149, Custom Requirement 299, up to 60 sec, script + AI voice-over included. Never promise views or growth."
+    "This is the Quark Star Studio Hindi ad (Instagram Reels / Facebook Reels, 45-50 s, Telegram bot conversion). The user's real reels are in assets/quarkstar-ad/videos (picture only, no sound); prep.sh cuts them into frames and copies assets/quarkstar-ad/views.json (the real view counts shown on the Instagram-grid scene; never invent counts). No on-screen captions, no SAMPLE tag. Full-screen portrait layout. SALE: every package is shown at 99 rupees (regular prices 129/149/149/299 shown struck through); the Telegram bot must charge the same. Never promise views or growth."
   ],
   "width": 1080,
   "height": 1920,
   "fps": 30,
-  "duration": 50
+  "duration": 50,
+  "tts": { "language": "hi-IN" }
 }

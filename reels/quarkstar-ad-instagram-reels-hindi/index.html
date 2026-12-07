@@ -16,7 +16,7 @@ const TXT=[
 "बस अपना Idea बताओ, और Video बनवाओ!",
 "और सबसे अच्छी बात...",
 "हजारों रुपये खर्च करने की जरूरत नहीं!",
-"Videos सिर्फ़ 129 रुपये से शुरू!",
+"अभी Sale में सभी Videos सिर्फ़ 99 रुपये में!",
 "ना Animation सीखना, ना कोई मुश्किल Process.",
 "Telegram Bot खोलो, Style चुनो, Idea भेजो, Order करो!",
 "तो इंतज़ार किस बात का?",
@@ -165,10 +165,10 @@ function phone(cx,cy,w,h,fn){
 }
 
 const TG=[
- {q:'Hi! Welcome to QuarkStar Studio. We make custom animation videos of up to 60 seconds, starting at just ₹129. What would you like to do?',b:['Place an Order','Pricing & Samples','FAQs','Track My Order'],hit:0},
- {q:'Choose your animation style. Each package is up to 60 sec with script + AI voice-over included.',b:['Stickman: ₹129','8-bit Pixel Art: ₹149','2D Animation: ₹149','Custom Requirement: ₹299'],hit:1},
+ {q:'Hi! Welcome to QuarkStar Studio. We make custom animation videos of up to 60 seconds, now on SALE at just ₹99. What would you like to do?',b:['Place an Order','Pricing & Samples','FAQs','Track My Order'],hit:0},
+ {q:'Choose your animation style. SALE: every package is ₹99 (up to 60 sec, script + AI voice-over included).',b:['Stickman: ₹99','8-bit Pixel Art: ₹99','2D Animation: ₹99','Custom Requirement: ₹99'],hit:1},
  {q:"Tell us your idea in 3–4 lines and we'll write the script for you.",b:[],hit:-1,user:'Mera idea: ek pixel-art kahani'},
- {q:'Please confirm your order. Style: 8-bit Pixel Art. Voice-over: AI voice-over. Total: ₹149. Submit it?',b:['Submit Order','Start over','Cancel'],hit:0}
+ {q:'Please confirm your order. Style: 8-bit Pixel Art. Voice-over: AI voice-over. Total: ₹99. Submit it?',b:['Submit Order','Start over','Cancel'],hit:0}
 ];
 function wrapT(s,maxW){const w=s.split(' ');const out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(ctx.measureText(tt).width>maxW&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
 function tg(idx,t){return function(sx,sy,sw,sh){
@@ -206,6 +206,16 @@ function bigCard(id,t,pop){
   const sc=.94+.06*outBack(pop*3);
   ctx.save();ctx.translate(540,945);ctx.scale(sc,sc);show(id,-390,-693,780,1386,t);ctx.restore();
   chip(LB[id],540,1740,'#ffd60a','#111',58);
+}
+// one price row: label, regular price struck through, sale price
+function priceRow(label,old,y,p){
+  ctx.globalAlpha=p;
+  txt(label,70,y,52,'#fff',700,'left');
+  txt(old,640,y,50,'#8f9ab3',700,'center');
+  ctx.font='700 50px '+FONT;const w=ctx.measureText(old).width;
+  ctx.strokeStyle='#e63946';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(640-w/2-10,y+4);ctx.lineTo(640+w/2+10,y-4);ctx.stroke();
+  txt('₹99',1010,y,66,'#ffd60a',800,'right');
+  ctx.globalAlpha=1;
 }
 
 function scene(t){
@@ -270,13 +280,16 @@ function scene(t){
     txt('इतना नहीं',540,1200,120,'#ffd60a',800);txt('लगेगा!',540,1350,120,'#ffd60a',800);
   } else if(i===13){
     const fl=Math.max(0,1-lt/.25);ctx.fillStyle='rgba(255,255,255,'+(fl*.6)+')';ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='rgba(255,214,10,'+Math.max(0,.8-lt)+')';ctx.lineWidth=10;ctx.beginPath();ctx.arc(540,780,100+lt*1000,0,7);ctx.stroke();
-    const sc=outBack(lt/.3);ctx.save();ctx.translate(540,780);ctx.scale(sc,sc);txt('₹129',0,0,420,'#ffd60a',800);ctx.restore();
-    txt('से शुरू',540,1090,140,'#fff',800);
-    txt('Stickman ₹129  ·  8-bit Pixel Art ₹149',540,1330,52,'#cfe0ff',700);
-    txt('2D Animation ₹149  ·  Custom ₹299',540,1410,52,'#cfe0ff',700);
-    txt('60 sec तक · Script + AI Voice-over',540,1530,50,'#fff',600);
-    chip('@QuarkStar_animation_bot',540,1730,'#2aabee','#fff',48);
+    ctx.strokeStyle='rgba(255,214,10,'+Math.max(0,.8-lt)+')';ctx.lineWidth=10;ctx.beginPath();ctx.arc(540,640,100+lt*1000,0,7);ctx.stroke();
+    const sp=1+.05*Math.sin(t*8);chip('SALE',540,230,'#e63946','#fff',64);
+    const sc=outBack(lt/.3);ctx.save();ctx.translate(540,640);ctx.scale(sc,sc);txt('₹99',0,0,470,'#ffd60a',800);ctx.restore();
+    txt('सभी Videos',540,985,120,'#fff',800);
+    priceRow('Stickman','₹129',1210,ease((lt-.3)/.25));
+    priceRow('8-bit Pixel Art','₹149',1310,ease((lt-.45)/.25));
+    priceRow('2D Animation','₹149',1410,ease((lt-.6)/.25));
+    priceRow('Custom Requirement','₹299',1510,ease((lt-.75)/.25));
+    txt('60 sec तक · Script + AI Voice-over',540,1640,48,'#fff',600);
+    chip('@QuarkStar_animation_bot',540,1780,'#2aabee','#fff',48);
   } else if(i===14){
     kicker('TELEGRAM BOT');
     phone(540,1000,680,1500,tg(0,t));
@@ -291,13 +304,13 @@ function scene(t){
   } else if(i===17){
     logo(540,700,1.2,t);txt('QUARK STAR STUDIO',540,1080,106,'#fff',800);
     txt('आपके Ideas, अब Animated Reels',540,1230,62,'#cfe0ff',700);
-    chip('₹129 से शुरू',540,1500,'#ffd60a','#111',80);
+    chip('SALE ₹99',540,1500,'#ffd60a','#111',90);
   } else {
     logo(540,430,.85,t);txt('QUARK STAR STUDIO',540,700,88,'#fff',800);
     chip('@QuarkStar_animation_bot',540,960,'#2aabee','#fff',58);
     const pu=1+.05*Math.sin(t*8);ctx.save();ctx.translate(540,1250);ctx.scale(pu,pu);
     ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(-360,-95,720,190,70);ctx.fill();txt('ORDER NOW ▶',0,4,90,'#111',800);ctx.restore();
-    txt('₹129 से शुरू',540,1540,110,'#fff',800);
+    txt('SALE ₹99',540,1540,130,'#ffd60a',800);
     txt('t.me/QuarkStar_animation_bot',540,1700,48,'#9fb4de',600);
   }
 }

@@ -16,6 +16,8 @@
 // Models: gemini-3.8-flash-tts first (same as the working Hindi Shorts pipeline in stickman-renderer), then
 // gemini-3.1-flash-tts-preview as the fallback. The 3.8 model takes the voice as voiceConfig.voice and the style in
 // speech_metadata; the 3.1 model takes a prebuilt voice name and the style as a sentence in front of the text.
+// Language: video.json may hold {"tts":{"language":"hi-IN"}} (or env GEMINI_TTS_LANGUAGE): the style then asks for natural
+// Hindi, and the 3.1 request also gets speechConfig.languageCode.
 //
 // The page is opened over a local web server (like render.mjs does), not file://, so reels that import ES modules
 // from node_modules (e.g. Three.js) load too. TXT is read from the page; if it is module-scoped, from the HTML source.
@@ -24,7 +26,7 @@
 // Needs: GEMINI_API_KEY (Google AI Studio key), playwright in this folder.
 // Optional env: GEMINI_API_KEY_2 .. GEMINI_API_KEY_5 (extra keys; keys in the SAME Google project share one quota),
 //               GEMINI_TTS_MODEL (tried first; default gemini-3.8-flash-tts), GEMINI_VOICE (default Puck), GEMINI_TTS_STYLE,
-//               TTS_BATCH_CHARS (default 600), TTS_BATCH_LINES (default 12), TTS_MIN_PAUSE_MS (default 120),
+//               GEMINI_TTS_LANGUAGE, TTS_BATCH_CHARS (default 600), TTS_BATCH_LINES (default 12), TTS_MIN_PAUSE_MS (default 120),
 //               TTS_MIN_INTERVAL (seconds between calls on one key, default 7), TTS_CACHE_DIR
 import http from 'node:http';
 import fs from 'node:fs';
@@ -44,7 +46,12 @@ const MODELS = [...new Set([process.env.GEMINI_TTS_MODEL, 'gemini-3.8-flash-tts'
 const MODEL = MODELS[0]; // first choice; also part of the per-line cache key
 console.log(`Gemini TTS models: ${MODELS.join(' -> ')}`);
 const VOICE = process.env.GEMINI_VOICE || 'Puck';
-const STYLE = process.env.GEMINI_TTS_STYLE || 'an engaging young guy narrating a viral social media reel: upbeat, fast-paced, hyped and curious, friendly, with a punchy hook';
+let vcfg = {};
+try { vcfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'video.json'), 'utf8')); } catch {}
+const LANG = String(process.env.GEMINI_TTS_LANGUAGE || (vcfg.tts && vcfg.tts.language) || '').trim();
+const STYLE0 = process.env.GEMINI_TTS_STYLE || 'an engaging young guy narrating a viral social media reel: upbeat, fast-paced, hyped and curious, friendly, with a punchy hook';
+const STYLE = STYLE0 + (LANG ? `; speaking natural, conversational Hindi (${LANG}) like an Indian creator, with English words such as Instagram, Reels, Animation, Telegram pronounced the Indian way` : '');
+if (LANG) console.log(`TTS language: ${LANG}`);
 const BATCH_STYLE = STYLE + '; leave a clear pause of about half a second between paragraphs';
 const CACHE = process.env.TTS_CACHE_DIR || '';
 const MIN_GAP = Math.max(0, Number(process.env.TTS_MIN_INTERVAL ?? 7)) * 1000;
@@ -105,9 +112,11 @@ function requestBody(model, text, style) {
   }
   // 3.1 (and older 2.5) TTS models: prebuilt voice name, style as a sentence in front of the script
   const s = (style || '').replace(/^(a|an)\s+/i, '');
+  const speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } };
+  if (LANG) speechConfig.languageCode = LANG;
   return {
     contents: [{ parts: [{ text: s ? `Say this in a ${s} voice: ${text}` : text }] }],
-    generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } }
+    generationConfig: { responseModalities: ['AUDIO'], speechConfig }
   };
 }
 
