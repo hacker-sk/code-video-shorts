@@ -16,12 +16,12 @@ const TXT=[
 "बस अपना Idea बताओ, और Video बनवाओ!",
 "और सबसे अच्छी बात...",
 "हजारों रुपये खर्च करने की जरूरत नहीं!",
-"अभी Sale में सभी Videos सिर्फ़ 99 रुपये में!",
+"अभी Sale में Stickman, Pixel Art और 2D Animation सिर्फ़ 99 रुपये में!",
 "ना Animation सीखना, ना कोई मुश्किल Process.",
-"Telegram Bot खोलो, Style चुनो, Idea भेजो, Order करो!",
-"तो इंतज़ार किस बात का?",
+"बस हमें Instagram पर DM करो, Style चुनो, Idea बताओ, और Order हो गया!",
+"बस एक DM करो, बाकी हम पर छोड़ दो!",
 "अपनी अगली Instagram Reel, Quark Star Studio से बनवाओ!",
-"लिंक पर क्लिक करो, और आज ही अपना पहला Order दो!"
+"अभी Instagram पर Quark Star Studio को DM करो, और अपना पहला Order दो!"
 ];
 (function(){
 const W=1080,H=1920;
@@ -43,6 +43,7 @@ const IM=new Map();let DRY=false,NEED=[],VIEWS=null;
 function lay(){const st=[],du=[];let c=.5;for(let i=0;i<TXT.length;i++){const e=TXT[i].length*0.075+0.5;const d=(window.__TIMING&&window.__TIMING[i])||e;st.push(c);du.push(d);c+=d;}return{st:st,du:du,end:c};}
 function txt(s,x,y,size,color,weight,align){ctx.font=(weight||800)+' '+size+'px '+FONT;ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(s,x,y);}
 function chip(s,cx,cy,bg,fg,size){ctx.font='800 '+size+'px '+FONT;const w=ctx.measureText(s).width+60;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(cx-w/2,cy-size*.85,w,size*1.7,size*.85);ctx.fill();txt(s,cx,cy+2,size,fg,800);}
+function igChip(s,cx,cy,size){ctx.font='800 '+size+'px '+FONT;const w=ctx.measureText(s).width+70,h=size*1.8;const g=ctx.createLinearGradient(cx-w/2,cy-h/2,cx+w/2,cy+h/2);g.addColorStop(0,'#feda75');g.addColorStop(.35,'#fa7e1e');g.addColorStop(.6,'#d62976');g.addColorStop(1,'#4f5bd5');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(cx-w/2,cy-h/2,w,h,h/2);ctx.fill();txt(s,cx,cy+2,size,'#fff',800);}
 function kicker(s){chip(s,540,110,'#ffd60a','#111',48);}
 
 function drawBG(t,dark){
@@ -164,30 +165,43 @@ function phone(cx,cy,w,h,fn){
   ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,44);ctx.clip();fn(sx,sy,sw,sh);ctx.restore();
 }
 
-const TG=[
- {q:'Hi! Welcome to QuarkStar Studio. We make custom animation videos of up to 60 seconds, now on SALE at just ₹99. What would you like to do?',b:['Place an Order','Pricing & Samples','FAQs','Track My Order'],hit:0},
- {q:'Choose your animation style. SALE: every package is ₹99 (up to 60 sec, script + AI voice-over included).',b:['Stickman: ₹99','8-bit Pixel Art: ₹99','2D Animation: ₹99','Custom Requirement: ₹99'],hit:1},
- {q:"Tell us your idea in 3–4 lines and we'll write the script for you.",b:[],hit:-1,user:'Mera idea: ek pixel-art kahani'},
- {q:'Please confirm your order. Style: 8-bit Pixel Art. Voice-over: AI voice-over. Total: ₹99. Submit it?',b:['Submit Order','Start over','Cancel'],hit:0}
+// Instagram DM replica built from the real order flow (messages shortened); chips are the quick-reply buttons
+const DM=[
+ {m:[{f:'me',s:'Video order'},{f:'bot',s:'Namaste! QuarkStar Studio mein aapka swagat hai. SALE: Stickman, 8-bit Pixel Art aur 2D Animation sirf ₹99 mein.'}],c:['Order Karo','Samples Dekho'],hit:0},
+ {m:[{f:'me',s:'Order Karo'},{f:'bot',s:'Kaun sa animation style chahiye? Har package 60 sec tak ki video, script + AI voice-over shamil.'}],c:['Stickman','8-bit Pixel Art','2D Animation'],hit:0},
+ {m:[{f:'me',s:'Stickman'},{f:'bot',s:'Apna idea 3-4 line mein batao. Hum script likh denge.'},{f:'me',s:'Meri kahani ka idea...'}],c:[],hit:-1},
+ {m:[{f:'bot',s:'Apna order check kar lo. Style: Stickman. Total: ₹99. Order submit karein?'},{f:'me',s:'Submit Karo'},{f:'bot',s:'Order ban gaya! QR scan karke ₹99 bhejo aur screenshot yahin bhejo.'}],c:['Screenshot Bhejo'],hit:0},
+ {m:[{f:'me',s:'Payment screenshot'},{f:'bot',s:'Payment mil gayi! Video banana shuru ho gaya hai. Aam taur par 1 din ke andar video yahin bhej denge.'}],c:[],hit:-1}
 ];
 function wrapT(s,maxW){const w=s.split(' ');const out=[];let cur='';for(const x of w){const tt=cur?cur+' '+x:x;if(ctx.measureText(tt).width>maxW&&cur){out.push(cur);cur=x}else cur=tt}if(cur)out.push(cur);return out}
-function tg(idx,t){return function(sx,sy,sw,sh){
-  const d=TG[idx];
-  ctx.fillStyle='#9cc58f';ctx.fillRect(sx,sy,sw,sh);
-  ctx.fillStyle='#fff';ctx.fillRect(sx,sy,sw,130);
-  txt('QuarkStar Studio',sx+sw/2,sy+56,46,'#111',700);txt('bot',sx+sw/2,sy+102,30,'#888',500);
-  ctx.font='500 40px '+FONT;const lines=wrapT(d.q,sw-130);const bh=lines.length*54+44;const y0=sy+180;
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(sx+24,y0,sw-70,bh,30);ctx.fill();
-  lines.forEach((ln,n)=>{txt(ln,sx+50,y0+44+n*54,40,'#111',500,'left');});
-  let y=y0+bh+28;
-  d.b.forEach((bt,n)=>{
-    const on=(n===d.hit&&(t%1.2)>.6);
-    ctx.fillStyle=on?'#2f9e5b':'rgba(55,100,70,.82)';ctx.beginPath();ctx.roundRect(sx+24,y,sw-48,104,24);ctx.fill();
-    txt(bt,sx+sw/2,y+54,40,'#fff',700);
-    if(on){ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(sx+sw*.7,y+74,34,0,7);ctx.fill();}
-    y+=122;
+function dm(idx,t){return function(sx,sy,sw,sh){
+  const d=DM[idx];
+  ctx.fillStyle='#fff';ctx.fillRect(sx,sy,sw,sh);
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(sx+70,sy+75,38,0,7);ctx.fill();txt('✦',sx+70,sy+78,40,'#fff',800);
+  txt('quarkstarstudio',sx+130,sy+62,40,'#111',800,'left');txt('Business chat',sx+130,sy+104,30,'#8a8a8a',500,'left');
+  ctx.fillStyle='#e6e6e6';ctx.fillRect(sx,sy+140,sw,2);
+  let y=sy+180;
+  ctx.font='500 38px '+FONT;
+  d.m.forEach(b=>{
+    ctx.font='500 38px '+FONT;
+    const lines=wrapT(b.s,sw-190),bh=lines.length*52+36;
+    let bw=0;lines.forEach(l=>{bw=Math.max(bw,ctx.measureText(l).width)});bw+=48;
+    if(b.f==='me'){const x=sx+sw-24-bw;ctx.fillStyle='#6a3df0';ctx.beginPath();ctx.roundRect(x,y,bw,bh,34);ctx.fill();lines.forEach((l,n)=>txt(l,x+24,y+18+26+n*52,38,'#fff',500,'left'));}
+    else{const x=sx+24;ctx.fillStyle='#efefef';ctx.beginPath();ctx.roundRect(x,y,bw,bh,34);ctx.fill();lines.forEach((l,n)=>txt(l,x+24,y+18+26+n*52,38,'#111',500,'left'));}
+    y+=bh+22;
   });
-  if(d.user){ctx.font='500 40px '+FONT;const uw=ctx.measureText(d.user).width+60;ctx.fillStyle='#e1f7cb';ctx.beginPath();ctx.roundRect(sx+sw-24-uw,y+10,uw,90,28);ctx.fill();txt(d.user,sx+sw-24-uw+30,y+56,40,'#111',500,'left');}
+  // quick-reply chips above the input bar
+  let cx=sx+24;const cy=sy+sh-210;
+  d.c.forEach((c,n)=>{
+    ctx.font='700 38px '+FONT;const cw=ctx.measureText(c).width+56;
+    const on=(n===d.hit&&(t%1.2)>.6);
+    ctx.fillStyle=on?'#c9c5ff':'#efefef';ctx.beginPath();ctx.roundRect(cx,cy-40,cw,80,40);ctx.fill();
+    txt(c,cx+cw/2,cy+3,38,'#3a3adf',700);
+    if(on){ctx.fillStyle='rgba(60,60,60,.35)';ctx.beginPath();ctx.arc(cx+cw*.75,cy+34,30,0,7);ctx.fill();}
+    cx+=cw+16;
+  });
+  ctx.fillStyle='#efefef';ctx.beginPath();ctx.roundRect(sx+24,sy+sh-130,sw-48,100,50);ctx.fill();
+  txt('Message...',sx+64,sy+sh-80,38,'#8a8a8a',500,'left');
 }}
 
 function logo(cx,cy,s,t){
@@ -207,14 +221,16 @@ function bigCard(id,t,pop){
   ctx.save();ctx.translate(540,945);ctx.scale(sc,sc);show(id,-390,-693,780,1386,t);ctx.restore();
   chip(LB[id],540,1740,'#ffd60a','#111',58);
 }
-// one price row: label, regular price struck through, sale price
-function priceRow(label,old,y,p){
+// one price row: label, regular price struck through (if any), current price
+function priceRow(label,old,price,y,p,color){
   ctx.globalAlpha=p;
   txt(label,70,y,52,'#fff',700,'left');
-  txt(old,640,y,50,'#8f9ab3',700,'center');
-  ctx.font='700 50px '+FONT;const w=ctx.measureText(old).width;
-  ctx.strokeStyle='#e63946';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(640-w/2-10,y+4);ctx.lineTo(640+w/2+10,y-4);ctx.stroke();
-  txt('₹99',1010,y,66,'#ffd60a',800,'right');
+  if(old){
+    txt(old,640,y,50,'#8f9ab3',700,'center');
+    ctx.font='700 50px '+FONT;const w=ctx.measureText(old).width;
+    ctx.strokeStyle='#e63946';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(640-w/2-10,y+4);ctx.lineTo(640+w/2+10,y-4);ctx.stroke();
+  }
+  txt(price,1010,y,66,color,800,'right');
   ctx.globalAlpha=1;
 }
 
@@ -281,24 +297,24 @@ function scene(t){
   } else if(i===13){
     const fl=Math.max(0,1-lt/.25);ctx.fillStyle='rgba(255,255,255,'+(fl*.6)+')';ctx.fillRect(0,0,W,H);
     ctx.strokeStyle='rgba(255,214,10,'+Math.max(0,.8-lt)+')';ctx.lineWidth=10;ctx.beginPath();ctx.arc(540,640,100+lt*1000,0,7);ctx.stroke();
-    const sp=1+.05*Math.sin(t*8);chip('SALE',540,230,'#e63946','#fff',64);
+    chip('SALE',540,230,'#e63946','#fff',64);
     const sc=outBack(lt/.3);ctx.save();ctx.translate(540,640);ctx.scale(sc,sc);txt('₹99',0,0,470,'#ffd60a',800);ctx.restore();
-    txt('सभी Videos',540,985,120,'#fff',800);
-    priceRow('Stickman','₹129',1210,ease((lt-.3)/.25));
-    priceRow('8-bit Pixel Art','₹149',1310,ease((lt-.45)/.25));
-    priceRow('2D Animation','₹149',1410,ease((lt-.6)/.25));
-    priceRow('Custom Requirement','₹299',1510,ease((lt-.75)/.25));
+    txt('तीनों Styles',540,985,120,'#fff',800);
+    priceRow('Stickman','₹129','₹99',1210,ease((lt-.3)/.25),'#ffd60a');
+    priceRow('8-bit Pixel Art','₹149','₹99',1310,ease((lt-.45)/.25),'#ffd60a');
+    priceRow('2D Animation','₹149','₹99',1410,ease((lt-.6)/.25),'#ffd60a');
+    priceRow('Custom Requirement',null,'₹149',1510,ease((lt-.75)/.25),'#cfe0ff');
     txt('60 sec तक · Script + AI Voice-over',540,1640,48,'#fff',600);
-    chip('@QuarkStar_animation_bot',540,1780,'#2aabee','#fff',48);
+    igChip('DM: @quarkstarstudio',540,1780,48);
   } else if(i===14){
-    kicker('TELEGRAM BOT');
-    phone(540,1000,680,1500,tg(0,t));
+    kicker('INSTAGRAM DM');
+    phone(540,1000,680,1500,dm(0,t));
   } else if(i===15){
-    const s=Math.min(2,Math.floor(lp*3));
-    kicker(['STEP 1 · STYLE चुनो','STEP 2 · IDEA भेजो','STEP 3 · ORDER करो'][s]);
-    phone(540,1000,680,1500,tg(1+s,t));
+    const s=Math.min(3,Math.floor(lp*4));
+    kicker(['STEP 1 · Style चुनो','STEP 2 · Idea बताओ','STEP 3 · Order Submit','STEP 4 · Video तैयार'][s]);
+    phone(540,1000,680,1500,dm(1+s,t));
   } else if(i===16){
-    kicker('तो इंतज़ार किस बात का?');
+    kicker('बस एक DM करो!');
     const ids=['stick','kahani','facts','nature','dfm'],id=ids[Math.floor(lt*5)%5];
     show(id,150,252,780,1386,t);chip(LB[id],540,1740,'#ffd60a','#111',54);
   } else if(i===17){
@@ -307,11 +323,11 @@ function scene(t){
     chip('SALE ₹99',540,1500,'#ffd60a','#111',90);
   } else {
     logo(540,430,.85,t);txt('QUARK STAR STUDIO',540,700,88,'#fff',800);
-    chip('@QuarkStar_animation_bot',540,960,'#2aabee','#fff',58);
+    igChip('@quarkstarstudio',540,960,62);
     const pu=1+.05*Math.sin(t*8);ctx.save();ctx.translate(540,1250);ctx.scale(pu,pu);
-    ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(-360,-95,720,190,70);ctx.fill();txt('ORDER NOW ▶',0,4,90,'#111',800);ctx.restore();
+    ctx.fillStyle='#ffd60a';ctx.beginPath();ctx.roundRect(-360,-95,720,190,70);ctx.fill();txt('DM KARO ▶',0,4,96,'#111',800);ctx.restore();
     txt('SALE ₹99',540,1540,130,'#ffd60a',800);
-    txt('t.me/QuarkStar_animation_bot',540,1700,48,'#9fb4de',600);
+    txt('Instagram → quarkstarstudio',540,1700,50,'#9fb4de',600);
   }
 }
 
