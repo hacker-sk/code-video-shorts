@@ -6,6 +6,7 @@ name: Make Reel
 #    A failed reel does not stop the next ones. Committing each reel as its own commit gives each reel its own run.
 # 2) Manual run with `name` (+ optional inline `html` payload) -> renders that one reel.
 # If no reel changed in a run, nothing is rendered (the run still passes).
+# A reel folder that holds a file named `nopost` is rendered but never published (test renders).
 #
 # Voice-over: if the repo secret GEMINI_API_KEY is set, each reel's caption lines (TXT in index.html)
 # are spoken with Gemini TTS and the video timing follows the voice. Without the secret, nothing changes.
@@ -302,7 +303,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish (reels via Buffer, long/landscape YouTube via the YouTube API)
-        if: ${{ env.BUFFER_API_KEY != '' || env.YT_REFRESH_TOKEN != '' }}
+        if: ${{ (env.BUFFER_API_KEY != '' || env.YT_REFRESH_TOKEN != '') && hashFiles(format('reels/{0}/nopost', matrix.reel)) == '' }}
         env:
           LIST: ${{ matrix.reel }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
