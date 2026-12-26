@@ -1,0 +1,55 @@
+name: Check asset library
+
+# Runs by itself when library/ changes: draws every item in the real reel page from stickman-renderer.
+# No model calls, nothing is rendered or published. A red run means something is broken; see library_check.txt.
+
+on:
+  push:
+    paths:
+      - "library/**"
+      - ".github/workflows/check-library.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-library
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: hacker-sk/stickman-renderer
+      - uses: actions/checkout@v4
+        with:
+          path: cvs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install the test browser
+        run: |
+          sudo apt-get install -y fonts-noto-core || true
+          pip install requests playwright
+          python -m playwright install --with-deps chromium
+      - name: Draw every item
+        run: |
+          rm -f state/library_check.txt
+          python pipeline/check_library.py
+      - name: Save the report
+        if: always()
+        run: |
+          cp state/library_check.txt cvs/library_check.txt || exit 0
+          cd cvs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library_check.txt
+          git commit -m "Library check report [skip ci]" || exit 0
+          git pull --rebase --autostash origin main && git push origin HEAD:main
