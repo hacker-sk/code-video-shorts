@@ -1,0 +1,44 @@
+name: Zernio Post
+
+# After Make Reel finishes, posts every rendered reel whose folder holds a file named `zernio` to all accounts
+# connected in Zernio (scripts/publish_zernio.mjs). Such folders also hold `nopost`, so Make Reel does not send
+# them to Buffer as well. Needs the secret ZERNIO_API_KEY. Optional variable: ZERNIO_SKIP (platforms to leave out).
+on:
+  workflow_run:
+    workflows: ["Make Reel"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Post the marked reels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_SKIP: ${{ vars.ZERNIO_SKIP }}
+        run: |
+          failed=0
+          names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq '.artifacts[].name | select(startswith("reel-"))')
+          for a in $names; do
+            n="${a#reel-}"
+            if [ ! -f "reels/$n/zernio" ]; then echo "$n: not a Zernio reel"; continue; fi
+            gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "$a" -D "out/$n" || { failed=1; continue; }
+            if [ -f "reels/$n/post.json" ]; then cp "reels/$n/post.json" "out/$n/"; fi
+            node skills/code-video/scripts/publish_zernio.mjs "$n" "out/$n/video.mp4" || failed=1
+          done
+          exit $failed
