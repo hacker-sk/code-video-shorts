@@ -19,6 +19,9 @@ name: Make Reel
 # (see skills/code-video/SKILL.md). The library comes from sounds/ in the repo and from any .zip attached
 # to the GitHub Release tagged "sounds" (use that for files over 100 MB); zips are unpacked before rendering.
 #
+# BUFFER IS OFF: nothing is sent to Buffer unless the repo variable BUFFER is set to "on". While it is off, reels (vertical,
+# at most 3 minutes) are rendered only; LONG videos still go to YouTube by API.
+#
 # Publishing (skills/code-video/scripts/publish.mjs) depends on the video:
 #   REEL (vertical and at most 3 minutes): YouTube Shorts + Instagram Reels, both through Buffer, scheduled 1 minute later
 #     (needs the secret BUFFER_API_KEY; the video is put on a temporary public host first: an asset of this repo's
@@ -116,7 +119,7 @@ jobs:
       matrix:
         reel: ${{ fromJson(needs.plan.outputs.reels) }}
     env:
-      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_API_KEY: ${{ vars.BUFFER == 'on' && secrets.BUFFER_API_KEY || '' }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
@@ -316,11 +319,18 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
           BUFFER_INSTAGRAM_CHANNEL_ID: ${{ vars.BUFFER_INSTAGRAM_CHANNEL_ID }}
-          BUFFER_INSTAGRAM: ${{ vars.BUFFER_INSTAGRAM }}
+          BUFFER_INSTAGRAM: ${{ vars.BUFFER == 'on' && vars.BUFFER_INSTAGRAM || (vars.BUFFER != 'on' && 'off') || '' }}
           BUFFER_YOUTUBE_PRIVACY: ${{ vars.BUFFER_YOUTUBE_PRIVACY }}
           BUFFER_YOUTUBE_CATEGORY: ${{ vars.BUFFER_YOUTUBE_CATEGORY }}
         run: |
           set -e
           for n in $LIST; do
-            node skills/code-video/scripts/publish.mjs "$n" "reels/$n/video.mp4"
+            v="reels/$n/video.mp4"
+            if [ -z "$BUFFER_API_KEY" ]; then
+              # Buffer is off: only a long or landscape video has somewhere to go (YouTube by API)
+              IFS=x read -r w h < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$v")
+              d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$v")
+              if [ "$w" -le "$h" ] && [ "${d%.*}" -lt 180 ]; then echo "$n: Buffer is off, not posted"; continue; fi
+            fi
+            node skills/code-video/scripts/publish.mjs "$n" "$v"
           done
