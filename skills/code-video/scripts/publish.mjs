@@ -4,8 +4,9 @@
 //   LONG  (landscape, or longer than 3 minutes): YouTube through the YouTube Data API v3 ONLY (never Buffer),
 //         Instagram through Buffer as before (no public Buffer YouTube post is made for it).
 // Buffer's API has no file upload (it only takes a public URL), so for Buffer the MP4 is first put on a temporary public host:
-//   1) Uguu (uguu.se): free, no account or key, files are deleted after a few hours (default)
-//   2) Cloudinary: used instead if Uguu fails and CLOUDINARY_URL is set (cloudinary://KEY:SECRET@CLOUD_NAME)
+//   1) A GitHub release of this repo (tag video-host, default): needs GH_TOKEN with contents: write and a public repo;
+//      files older than 3 days are deleted on the next upload
+//   2) Cloudinary: used instead if the release upload fails and CLOUDINARY_URL is set (cloudinary://KEY:SECRET@CLOUD_NAME)
 // Usage: node publish.mjs <reel-name> <video.mp4>
 // Env:   BUFFER_API_KEY (Buffer > Settings > API)
 //        YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (YouTube Data API v3, scope youtube.upload): used for LONG videos
@@ -13,8 +14,7 @@
 //                  YT_PRIVACY (privacy of API uploads, default = BUFFER_YOUTUBE_PRIVACY),
 //                  BUFFER_YOUTUBE_CATEGORY (YouTube category id, default 24 = Entertainment), BUFFER_DELAY_SECONDS (default 60),
 //                  BUFFER_INSTAGRAM_CHANNEL_ID (Instagram; else the first Instagram channel found), BUFFER_INSTAGRAM=off (skip Instagram),
-//                  BUFFER_THUMBNAIL_OFFSET_MS (video frame used as the thumbnail, in milliseconds, default 2000 = the frame at 2 seconds),
-//                  UGUU_UPLOAD_URL (default https://uguu.se/upload)
+//                  BUFFER_THUMBNAIL_OFFSET_MS (video frame used as the thumbnail, in milliseconds, default 2000 = the frame at 2 seconds)
 // Optional reels/<name>/post.json: {"title": "...", "description": "...", "instagram": "...", "thumbnailOffset": 2000}; otherwise the title comes from the folder name.
 //   "instagram" is the Reels caption (falls back to description/title, without #Shorts).
 //   "thumbnailOffset" (ms) overrides BUFFER_THUMBNAIL_OFFSET_MS for this reel.
@@ -23,6 +23,7 @@
 //   YouTube via Buffer: ffmpeg cuts that frame to a JPG, it is hosted publicly, and sent as the video's thumbnailUrl (retried without it if rejected).
 //   YouTube via the API: the JPG is set with thumbnails.set (best effort; YouTube only allows it on verified channels).
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -126,25 +127,26 @@ if (needBuffer && !BUFFER) {
   console.error('BUFFER_API_KEY is not set: Buffer posts skipped');
   if (!isLong) failed = true;
 } else if (needBuffer) {
-  // 1) host the video at a public URL
-  async function hostUguu(fp, fname, mime) {
-    const size = fs.statSync(fp).size;
-    if (size > 128 * 1024 * 1024) throw new Error(`file is ${(size / 1048576).toFixed(0)} MB, over Uguu's 128 MB limit`);
-    const urls = process.env.UGUU_UPLOAD_URL ? [process.env.UGUU_UPLOAD_URL] : ['https://uguu.se/upload', 'https://uguu.se/upload.php'];
-    let last = '';
-    for (const u of urls) {
-      const fd = new FormData();
-      fd.append('files[]', await fs.openAsBlob(fp, { type: mime }), fname);
-      try {
-        const r = await fetch(u, { method: 'POST', body: fd });
-        const t = await r.text();
-        let j = null; try { j = JSON.parse(t); } catch {}
-        const url = j?.files?.[0]?.url;
-        if (r.ok && url) return url;
-        last = `${u} -> ${r.status} ${t.slice(0, 200)}`;
-      } catch (e) { last = `${u} -> ${e.message}`; }
+  // 1) host the video at a public URL: an asset on this repo's "video-host" release (gh CLI)
+  async function hostGithub(fp, fname) {
+    const repo = process.env.GITHUB_REPOSITORY, tag = 'video-host';
+    if (!repo) throw new Error('GITHUB_REPOSITORY is not set');
+    const gh = (...a) => execFileSync('gh', [...a, '-R', repo], { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+    try { gh('release', 'view', tag); }
+    catch {
+      try { gh('release', 'create', tag, '--title', 'Temporary video host', '--notes', 'Files for Buffer to fetch. Deleted after 3 days.', '--prerelease', '--latest=false'); }
+      catch { gh('release', 'view', tag); }
     }
-    throw new Error(last);
+    try {
+      for (const a of JSON.parse(gh('release', 'view', tag, '--json', 'assets')).assets) {
+        if (Date.now() - Date.parse(a.createdAt) > 3 * 86400e3) gh('release', 'delete-asset', tag, a.name, '--yes');
+      }
+    } catch (e) { console.error(`old hosted files not cleared: ${e.message}`); }
+    const ext = path.extname(fname), asset = `${path.basename(fname, ext)}-${Date.now()}${ext}`;
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'host-')), copy = path.join(tmp, asset);
+    try { fs.copyFileSync(fp, copy); gh('release', 'upload', tag, copy); }
+    finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    return `https://github.com/${repo}/releases/download/${tag}/${asset}`;
   }
 
   async function hostCloudinary() {
@@ -160,7 +162,7 @@ if (needBuffer && !BUFFER) {
     return j.secure_url;
   }
 
-  const hosts = [['Uguu', () => hostUguu(file, `${name}.mp4`, 'video/mp4')]];
+  const hosts = [['GitHub release', () => hostGithub(file, `${name}.mp4`)]];
   if (CLD) hosts.push(['Cloudinary', hostCloudinary]);
   let videoUrl = null;
   for (const [label, fn] of hosts) {
@@ -174,7 +176,7 @@ if (needBuffer && !BUFFER) {
     // 1b) thumbnail image hosted publicly so Buffer can fetch it (YouTube via Buffer = reels only)
     let thumbUrl = null;
     if (!isLong && thumbPath) {
-      try { thumbUrl = await hostUguu(thumbPath, `${name}-thumb.jpg`, 'image/jpeg'); console.log(`thumbnail frame at ${thumbMs} ms hosted at`, thumbUrl); }
+      try { thumbUrl = await hostGithub(thumbPath, `${name}-thumb.jpg`); console.log(`thumbnail frame at ${thumbMs} ms hosted at`, thumbUrl); }
       catch (e) { console.error(`thumbnail image skipped: ${e.message}`); }
     }
 

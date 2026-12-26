@@ -21,7 +21,8 @@ name: Make Reel
 #
 # Publishing (skills/code-video/scripts/publish.mjs) depends on the video:
 #   REEL (vertical and at most 3 minutes): YouTube Shorts + Instagram Reels, both through Buffer, scheduled 1 minute later
-#     (needs the secret BUFFER_API_KEY; the video is put on a temporary public host first: Uguu, Cloudinary if CLOUDINARY_URL is set).
+#     (needs the secret BUFFER_API_KEY; the video is put on a temporary public host first: an asset of this repo's
+#     "video-host" release, Cloudinary as the fallback if CLOUDINARY_URL is set).
 #   LONG (landscape, or longer than 3 minutes): YouTube through the YouTube Data API v3 ONLY (secrets YT_CLIENT_ID, YT_CLIENT_SECRET,
 #     YT_REFRESH_TOKEN), never through Buffer; Instagram still through Buffer as before.
 # Optional repo variables: BUFFER_CHANNEL_ID (YouTube), BUFFER_INSTAGRAM_CHANNEL_ID, BUFFER_INSTAGRAM (set to off to skip Instagram),
@@ -107,6 +108,8 @@ jobs:
     name: Render ${{ matrix.reel }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write      # to put the video on the video-host release
     strategy:
       max-parallel: 1      # one reel at a time, in order
       fail-fast: false     # a failed reel never stops the ones after it
@@ -306,6 +309,7 @@ jobs:
         if: ${{ (env.BUFFER_API_KEY != '' || env.YT_REFRESH_TOKEN != '') && hashFiles(format('reels/{0}/nopost', matrix.reel)) == '' }}
         env:
           LIST: ${{ matrix.reel }}
+          GH_TOKEN: ${{ github.token }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
