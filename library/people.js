@@ -6,7 +6,10 @@ const POSES={stand:[100,95,80,85,96,90,84,90],walk:[90,95,90,85,90,95,90,95],run
 const TYPES={man:{h:1,wear:'kurta',hair:'short',color:'#e8762c',color2:'#f4efe2'},woman:{h:.97,wear:'saree',hair:'bun',color:'#c0265a',color2:'#f4b93c',bindi:1},
  boy:{h:.74,wear:'shirt',hair:'tuft',color:'#2f7fd1',color2:'#3b3f5c'},girl:{h:.72,wear:'salwar',hair:'braids',color:'#1f9e89',color2:'#f4b93c',bindi:1},
  dada:{h:.95,wear:'dhoti',hair:'bald',color:'#f4efe2',color2:'#b4532a',moustache:1,grey:1},dadi:{h:.88,wear:'saree',hair:'bun',color:'#ede6d6',color2:'#8a3b6b',bindi:1,glasses:1,grey:1},
- king:{h:1.05,wear:'king',hair:'long',color:'#7b2d8b',color2:'#f2b62d',moustache:1},farmer:{h:.99,wear:'dhoti',hair:'short',color:'#d9d2c0',color2:'#c8462f',moustache:1,turban:'#e4572e'}};
+ king:{h:1.05,wear:'king',hair:'long',color:'#7b2d8b',color2:'#f2b62d',moustache:1},farmer:{h:.99,wear:'dhoti',hair:'short',color:'#d9d2c0',color2:'#c8462f',moustache:1,turban:'#e4572e'},
+ doctor:{h:.99,wear:'coat',hair:'short',color:'#f8fafc',color2:'#38bdf8',steth:1},scientist:{h:.98,wear:'coat',hair:'bun',color:'#f8fafc',color2:'#7c3aed',glasses:1},
+ soldier:{h:1.02,wear:'shirt',hair:'short',color:'#5c6b3a',color2:'#3f4a28',cap:'#3f4a28'},sadhu:{h:.96,wear:'dhoti',hair:'long',color:'#f08a24',color2:'#c2410c',beard:1,moustache:1,grey:1},
+ student:{h:.8,wear:'school',hair:'short',color:'#e2e8f0',color2:'#2b3a67'},merchant:{h:.97,wear:'kurta',hair:'short',color:'#1f6f78',color2:'#f4efe2',moustache:1,turban:'#f2b62d'}};
 const person=(type,o,t)=>{const c={...TYPES[type],...o},w=Math.sin(t*9),skin=c.skin||'#c4875a',hair=c.grey?'#cfcbc4':(c.hair_color||'#1d1310'),top=c.color,two=c.color2,wear=c.wear;
  const swing=n=>n==='walk'?[w*28,w*28,-w*28,-w*28,-w*24,-w*14,w*24,w*14]:n==='run'?[w*42,w*42,w*42,w*42,-w*30,w*8,-w*30,w*8]:n==='wave'?[0,0,0,Math.sin(t*11)*28,0,0,0,0]:[0,0,0,0,0,0,0,0];
  const P=n=>(POSES[n]||POSES.stand).map((v,i)=>v+swing(n)[i]),a=P(c.pose),b=c.pose2?P(c.pose2):a,k=ease(c.k||0),J=a.map((v,i)=>H.lerp(v,b[i],k)*PI/180);
@@ -15,7 +18,7 @@ const person=(type,o,t)=>{const c={...TYPES[type],...o},w=Math.sin(t*9),skin=c.s
  const limb=(p,c1,c2,wd)=>{seg(p[0],p[1],p[2],p[3],INK,wd+12);seg(p[2],p[3],p[4],p[5],INK,wd+10);seg(p[0],p[1],p[2],p[3],c1,wd);seg(p[2],p[3],p[4],p[5],c2,wd-2)};
  x.scale(c.h,c.h);oval(0,2,96,17,'#0003',0);x.translate(0,drop+Math.sin(t*2.6)*3);
  const legs=[joint(-26,-172,J[4],J[5],86,82),joint(26,-172,J[6],J[7],86,82)],arms=[joint(-50,-282,J[0],J[1],72,66),joint(50,-282,J[2],J[3],72,66)];
- const legc=wear==='shirt'||wear==='school'?two:wear==='salwar'?two:wear==='king'?'#f4efe2':'#efe8d8';
+ const legc=wear==='shirt'||wear==='school'||wear==='coat'?two:wear==='salwar'?two:wear==='king'?'#f4efe2':'#efe8d8';
  if(wear!=='saree')legs.forEach(l=>{limb(l,legc,legc,34);oval(l[4]+8,l[5]+4,27,13,wear==='shirt'?'#2b2530':'#8a4b2a',4)});
  const front=arms[0][4]>-34&&arms[0][5]<-150,left=()=>{limb(arms[0],top,skin,28);dot(arms[0][4],arms[0][5],17,skin,4)};
  if(!front)left();
@@ -24,11 +27,13 @@ const person=(type,o,t)=>{const c={...TYPES[type],...o},w=Math.sin(t*9),skin=c.s
    svg(`M-48 -196 C-60 -140 -92 ${hem-50} ${-88+sw} ${hem} Q0 ${hem+16} ${88+sw} ${hem} C92 ${hem-50} 60 -140 48 -196 Z`,top);
    line(`M${-84+sw} ${hem-15} Q0 ${hem} ${84+sw} ${hem-15}`,two,14);line(`M-6 -180 L${-18+sw} ${hem-6} M16 -180 L${20+sw} ${hem-6}`,'#0003',4);
    box(-48,-292,96,104,top,30);svg('M-50 -198 C-10 -230 18 -270 34 -294 L58 -276 C40 -234 8 -196 -26 -172 Z',two,4);
- }else{const long=wear==='kurta'||wear==='salwar'||wear==='king',end=long?-105:-164,f=long?70:52;
+ }else{const long=wear==='coat'||wear==='kurta'||wear==='salwar'||wear==='king',end=long?-105:-164,f=long?70:52;
    svg(`M-50 -270 Q-52 -296 -20 -298 L20 -298 Q52 -296 50 -270 L${f} ${end} Q0 ${end+16} ${-f} ${end} Z`,top);
    if(long)line(`M0 -296 L0 -212`,two,7);
    if(wear==='shirt'||wear==='school'){shape([[-20,-298],[0,-272],[20,-298]],'#fff',4);[-250,-220,-190].forEach(y=>dot(0,y,4,INK,0))}
    if(wear==='school'){shape([[-8,-274],[8,-274],[13,-210],[0,-196],[-13,-210]],'#b3263a',3)}
+   if(wear==='coat'){shape([[-22,-298],[0,-232],[22,-298]],two,4);line('M0 -232 L0 -108',INK,4);box(16,-196,28,30,'#e2e8f0',5,3)}
+   if(c.steth){line('M-30 -292 Q-34 -226 0 -222 Q34 -226 30 -292','#334155',8);dot(0,-212,13,'#94a3b8',4)}
    if(wear==='dhoti'){line('M-18 -150 Q0 -108 22 -146 M-38 -162 Q-20 -112 -34 -70',two,9);if(type==='farmer'||c.gamcha){svg('M-42 -294 L-18 -298 L6 -200 L-20 -192 Z',two,4)}}
    if(wear==='salwar')line('M-46 -292 Q0 -238 46 -292',two,20);
    if(wear==='king'){box(-64,-176,128,22,two,8,4);line('M-34 -290 Q0 -214 34 -290',two,9);dot(0,-236,11,'#d7263d',3)}}
@@ -46,6 +51,7 @@ const person=(type,o,t)=>{const c={...TYPES[type],...o},w=Math.sin(t*9),skin=c.s
    :'M-68 -366 C-80 -458 80 -458 68 -366 Q58 -422 4 -430 Q-54 -422 -68 -366 Z',hair);
  if(c.hair==='bun'||c.hair==='braids')line('M1 -438 L2 -424',c.bindi&&type!=='girl'?'#d7263d':skin,5);
  if(c.turban){svg('M-72 -396 C-84 -470 -20 -488 8 -478 C60 -486 88 -440 72 -396 Q0 -426 -72 -396 Z',c.turban);line('M-62 -418 Q0 -462 60 -446 M-40 -448 Q10 -440 66 -414','#0004',6)}
+ if(c.cap){svg('M-70 -398 Q-66 -468 4 -466 Q72 -464 70 -398 Z',c.cap);box(-78,-408,156,20,c.cap,8,4);dot(0,-434,11,'#f2b62d',3)}
  if(type==='king'){shape([[-56,-420],[-62,-490],[-28,-456],[0,-505],[28,-456],[62,-490],[56,-420]],'#f2b62d');dot(0,-446,10,'#d7263d',3)}
  const f=c.face||'happy',blink=(t*1.1+c.h*3)%3.2<.13,lift=f==='wow'?-7:0;
  [-27,27].forEach(e=>{const d=Math.sign(e);if(blink||f==='laugh')line(f==='laugh'?`M${e-13} -360 Q${e} -376 ${e+13} -360`:`M${e-13} -364 L${e+13} -364`,INK,6);
@@ -61,5 +67,6 @@ const person=(type,o,t)=>{const c={...TYPES[type],...o},w=Math.sin(t*9),skin=c.s
  if(c.veil)svg('M-66 -300 C-104 -470 104 -470 66 -300 C84 -420 40 -434 0 -436 C-40 -434 -84 -420 -66 -300 Z',two,4);
 };
 const NOTES={man:'adult man in kurta',woman:'woman in saree with bindi',boy:'boy in shirt',girl:'girl with braids, salwar',dada:'grandfather in dhoti, grey moustache',
- dadi:'grandmother in saree, glasses',king:'king with crown (history)',farmer:'farmer with pagdi and dhoti'};
+ dadi:'grandmother in saree, glasses',king:'king with crown (history)',farmer:'farmer with pagdi and dhoti',
+ doctor:'doctor in white coat',scientist:'scientist in lab coat, glasses',soldier:'soldier in uniform and cap',sadhu:'sadhu in saffron, long beard',student:'school student',merchant:'merchant in kurta and pagdi'};
 for(const n in TYPES)def('who',n,NOTES[n],(o,t)=>person(n,o,t));
