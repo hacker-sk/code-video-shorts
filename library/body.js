@@ -38,3 +38,9 @@ def('fx','wiring','network of brain connections that grows with k; weak ones fad
  N.forEach(([a,b],i)=>{if(k*N.length*1.2<i)return;dot(cx+a,cy+b,(i?15:24)*(1+.12*Math.sin(t*4+i)),c,5)});
  for(let i=1;i<7;i++){const u=(t*.8+i/6)%1;if(k>i/7){const px=cx+N[i][0]*u,py=cy+N[i][1]*u;halo(px,py,30,'#ffffffcc');dot(px,py,8,'#fff',0)}}
 });
+
+def('thing','rocky_planet','planet without rings: Mars, Venus, Mercury (centre); {color}',(o,t)=>{
+ dot(0,0,110,o.color||'#d9623b',8);x.save();x.beginPath();x.arc(0,0,105,0,2*PI);x.clip();
+ [[-40,-35,30],[38,20,22],[-10,52,16],[55,-45,14],[-78,30,12]].forEach(([a,b,r])=>{dot((a+t*14+110)%220-110,b,r,'#00000033',0)});
+ oval(62,44,108,128,'#00000026',0);x.restore();
+});
